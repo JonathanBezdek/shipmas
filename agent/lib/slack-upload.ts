@@ -1,5 +1,5 @@
 // The three-step Slack file upload: files.getUploadURLExternal, POST the bytes, files.completeUploadExternal.
-// Untested until the Slack connector exists (see PLAN.md, "Building without Slack").
+// Uses the bot token of the `slack/shipmas` Connect connector, or SLACK_BOT_TOKEN.
 import { callSlackApi } from "eve/channels/slack";
 
 export type SlackTarget = {

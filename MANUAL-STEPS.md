@@ -30,7 +30,6 @@ Unblocks: `eve__subscribe` on the deployed agent, the merge wake-up, and reading
 4. Set these env vars on the Vercel project (Production and Preview):
    - `SHIPMAS_LAUNCH_CHANNEL` = the launch channel's ID (starts with `C`, from the channel's "About" panel).
    - `SHIPMAS_LAUNCH_CHANNEL_NAME` = its name, for example `#launches` (only used in messages).
-   - `SHIPMAS_SLACK_CONNECTED` = `1`.
 5. Tell the build session "the Slack connector exists". It then adds `agent/channels/slack.ts` and tests the upload, the Approve / Deny buttons and the post to the launch channel. None of that has run yet.
 
 ## 4a. After the rename to shipmas

@@ -39,16 +39,11 @@ export default defineTool({
     if (posted) return { status: "already posted", clipId, url: video.url };
 
     const channelId = process.env.SHIPMAS_LAUNCH_CHANNEL;
-    const hasSlack = Boolean(
-      process.env.SLACK_BOT_TOKEN || process.env.SHIPMAS_SLACK_CONNECTED,
-    );
-    if (!channelId || !hasSlack) {
+    if (!channelId) {
       return {
         status: "would post",
         message: `would post ${video.url} to ${LAUNCH_CHANNEL_NAME}`,
-        reason: !channelId
-          ? "SHIPMAS_LAUNCH_CHANNEL is not set"
-          : "Slack is not connected yet",
+        reason: "SHIPMAS_LAUNCH_CHANNEL is not set",
         clipId,
         url: video.url,
       };
