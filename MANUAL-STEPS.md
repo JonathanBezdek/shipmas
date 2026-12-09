@@ -1,5 +1,7 @@
 # Steps Jonathan has to do himself
 
+For setting up a new copy of shipmas from scratch, use the `shipmas-setup` skill (`.claude/skills/shipmas-setup/SKILL.md`). This file tracks this deployment's own open steps.
+
 Everything here needs a click in a dashboard, a decision, or an account that the build session can't use. The list is in the order to do it. Each step says what it unblocks.
 
 Vercel project: `shipmas` in the team "jonathan-bezdeks-projects". Branch with the work: `claude/project-thread-r07fnd`.
