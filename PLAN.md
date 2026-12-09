@@ -9,6 +9,7 @@ Status: plan only, nothing below is built yet unless checked. Reviewed on Decemb
 - **The App needs the `pull_request` webhook event**, and subscription input must be lowercase.
 - **A PR that is already merged never sends an event**, so the agent reads the PR first and renders straight away in that case.
 - **Reading the PR is our own tool**; `extension/github-tools` is not in the bundled docs.
+- **The renderer is not written from scratch.** It is the film engine from the `feature-film` skill in the `secani` repo (merged on `main`, including the risk register film), adapted to ship MP4s instead of building player pages. See pieces 4 to 6.
 - **The sandbox test moves to the first working day**; gallery, extra formats, Deploy button and most evals are cut first if time runs short.
 
 ## Goal
@@ -43,10 +44,17 @@ agent/
 │   ├── clip-script.ts       the zod schema, shared by tool and renderer
 │   └── slack-upload.ts      the three-step Slack file upload
 ├── skills/
-│   └── clip-style/SKILL.md  the style skill (look, pace, text rules)
+│   └── clip-style/          the style skill, adapted from feature-film
+│       ├── SKILL.md         workflow for one PR + the frame checklist
+│       └── references/design-system.md   layouts, type roles, copy rules
 └── sandbox/
-    ├── sandbox.ts           Vercel Sandbox, prepare: ffmpeg + renderer deps
-    └── workspace/renderer/  the renderer, copied into every sandbox
+    ├── sandbox.ts           Vercel Sandbox, prepare: ffmpeg + Chromium + fonts
+    └── workspace/renderer/  the film engine, copied into every sandbox
+        ├── film.js          draws every frame from the script (all scene kinds)
+        ├── build.mjs        script → one HTML page, used only by render.mjs
+        ├── render.mjs       script → MP4 or PNG stills
+        ├── skins.json       the looks: colours and fonts per skin
+        └── fonts/, brand/   Geist files and the logo for the end card
 src/app/                     website: landing page with an example clip
 ```
 
@@ -80,40 +88,46 @@ src/app/                     website: landing page with an example clip
 
 ### 4. The clip script: the contract between skill and renderer
 
-A fixed JSON format the agent writes and the renderer reads. The model doesn't design freely; it fills these slots:
+The contract is the film script the `feature-film` engine already reads: JSON with a `skin` and a list of `scenes`, each with `at`, `dur`, a `kind` and that kind's fields. Every frame is a function of time, so stills and video always agree.
 
-- `format`: `landscape` (1920×1080) only for the submission
-- `scenes`, each with `seconds`:
-  - `title`: title, optional label such as `repo#123`
-  - `points`: 1–3 short points
-  - `outro`: name plus subtitle
-  - `code`: a few diff lines, added and removed (if time allows)
-  - `stat`: a number plus label (if time allows)
-- Limits: 8–15 s in total, maximum text length per field.
+- Scene kinds for the submission: `headline` (words that build), `pr` (a pull request card), `terminal` (typed commands), `command` (an install line) and `end` (the logo).
+- If time allows: `split` (title left, small vignette right), `pipeline` and `feed`. The engine also has `window`, `board`, `register`, `matrix`, `decision` and `loop`; they stay out of the schema until a clip needs them.
+- Format: 1920 × 1080, 30 fps, H.264. Limits: 8 to 15 s in total, each title or caption at most six words.
+- [ ] Write the zod schema for these kinds in `agent/lib/clip-script.ts`, taken from the engine's fields. `render_clip` validates with it, so a script the engine can't draw never reaches the sandbox.
 
-The skill decides how to fill those slots: tone, which scenes in which order, what's worth showing. Colors and fonts go in `renderer/style.json`.
+The skill decides how to fill the scenes: tone, which kinds in which order, what's worth showing. Colours and fonts are a skin, never values in a script.
 
-- [ ] Write the contract once as the zod schema in `agent/lib/clip-script.ts`, before the skill. `render_clip` and the renderer both use it.
+### 5. Renderer and style skill, adapted from `feature-film`
 
-### 5. Renderer (`agent/sandbox/workspace/renderer/`)
+Source: `secani/.claude/skills/feature-film/` (`engine/film.js`, `engine/build.mjs`, `engine/render.mjs`, `SKILL.md`, `references/design-system.md`). It renders in headless Chromium frame by frame and pipes the frames to ffmpeg.
 
-- [ ] Node with `@napi-rs/canvas` (Skia) and Geist fonts. Each frame is a function of time, and ffmpeg encodes to H.264 MP4. No browser, so it's light in the sandbox.
-- [ ] `--stills`: single frames as PNG, about 960 px wide, so the agent can look at its own result before posting.
-- [ ] Testable locally without eve: `node render.mjs clip.json out.mp4`.
+What changes, so it ships videos instead of building artifacts:
+
+- [ ] **Output is the MP4 and stills only.** Drop the player page as a deliverable, the artifact publishing, the contact sheet hand-over and the `script.md` beat sheet. `build.mjs` stays as an internal step that `render.mjs` uses to get the page it screenshots; the play, scrub and skin controls come out.
+- [ ] **No network while rendering.** The page loads Geist from Google Fonts today. Bundle the Geist and Geist Mono files in `renderer/fonts/` and load them with `@font-face`.
+- [ ] **No Secani paths.** `build.mjs` reads `public/brand/secani-logo-on-dark.svg` from the repo root, and `render.mjs` requires `@playwright/test`. Read the logo from `renderer/brand/` and use the `playwright` package with the Chromium installed in `prepare`.
+- [ ] **Skins move to `renderer/skins.json`.** Keep the neutral `reference` look as the default and add one more skin. "Make it your own" is then: edit a skin and the style skill.
+- [ ] **Stills at 960 px wide** for the self-check, at the moment each scene lands.
+- [ ] **The skill becomes `clip-style`.** Keep the arc (hook, mechanism, proof, mark), the frame checklist and the copy rules. Replace "find the feature in the product" with "read the PR". The rule "a capability on screen must exist in the code" becomes: every word and number comes from the PR's title, description or diff; nothing is invented.
+- [ ] Leave out what is specific to Secani or to other people's films: the examples (Nordlicht sample data), the glossary rule, the Secani skin and logo, and the three second-by-second breakdowns of third-party launch films.
+- [ ] Testable locally without eve: `node render.mjs clip.json --out out.mp4`, and `--stills 2,7,13`.
+
+**Open:** `secani` is a private repo without an open license, and shipclip has to be public for the challenge. Copying the engine into shipclip publishes it. Confirm that this is intended before the repo goes public.
 
 ### 6. Sandbox (`agent/sandbox/sandbox.ts`)
 
-- [ ] Vercel Sandbox. `prepare` runs `sudo apt-get update && sudo apt-get install -y ffmpeg` and installs the renderer's dependencies, captured in the snapshot.
-- The default image is Ubuntu with Node 26 and passwordless `sudo` (`sandbox/docker.mdx:34`), so the install is supported.
+- [ ] Vercel Sandbox. `prepare` runs `sudo apt-get update && sudo apt-get install -y ffmpeg`, then `npm ci` in `renderer/` and `npx playwright install --with-deps chromium`, all captured in the snapshot.
+- The default image is Ubuntu with Node 26 and passwordless `sudo` (`sandbox/docker.mdx:34`), so the installs are supported.
 - A failing `prepare` stops the deployment (`guides/deployment/vercel.mdx:44`). Try it on a preview deployment first.
-- **Open:** how long one render takes (estimate: well under 2 minutes for 15 s). First thing to test.
+- **Open:** whether Chromium installs and starts in the sandbox, and how long one render takes. The skill reports about one second of wall time per second of film in a cloud session; a 15 s clip is 450 screenshots. First thing to test, with one of the skill's example scripts.
+- Fallback if Chromium doesn't run there: render in eve's Docker sandbox for the demo.
 
 ### 7. Render tool (`agent/tools/render_clip.ts`)
 
 - [ ] Input is the clip script (the zod schema from piece 4).
-- [ ] Writes the JSON into the sandbox, runs the renderer, returns the path and 2–3 stills.
+- [ ] Writes the JSON into the sandbox, runs `render.mjs` once for the stills and once for the MP4, returns the path and 2–3 stills.
 - [ ] Stills go to the model as images: `toolOutput.content([... toolOutputPart.file(base64, { mediaType: "image/png" })])`. eve warns above 3 MiB (`tools/index.mdx:185`).
-- [ ] Self-check: if text overflows in a still, the agent shortens the script and renders once more.
+- [ ] Self-check against the frame checklist in the style skill: one idea per frame, nothing cut off, every typed line finished before the cut. If a still fails, the agent fixes the script and renders once more.
 - [ ] Report progress with `label.delta`. Slack clears the thread status after 2 minutes without it (`channels/slack/_parts/reference/delivery-and-hitl.mdx:24`).
 - If a render takes more than about a minute, it becomes a workflow tool (task).
 
@@ -161,19 +175,19 @@ The skill decides how to fill those slots: tone, which scenes in which order, wh
 
 ## Schedule
 
-| Day             | Goal                                                                                                                                                                                                                                                       |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tue, Dec 9**  | Slack and GitHub connectors. Sandbox test: ffmpeg + canvas in `prepare`, a fixed 15 s clip, timed. Subscription round trip on our own repo, deployed, with a fixed MP4 uploaded to the thread. Then contract and renderer with `title`, `points`, `outro`. |
-| **Wed, Dec 10** | `render_clip` with stills and self-check, the style skill, `publish_clip`, approval and `post_clip`. Landing page with the example clip, README. A first full demo recording in the evening as a backup.                                                   |
-| **Thu, Dec 11** | Final demo video (real PR → clip → approve), make the repo public, post on X with @eve and the challenge. One eval if time allows.                                                                                                                         |
+| Day             | Goal                                                                                                                                                                                                                                                                                                                                    |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tue, Dec 9**  | Slack and GitHub connectors. Sandbox test: ffmpeg + Chromium in `prepare`, one of the feature-film example scripts rendered and timed. Subscription round trip on our own repo, deployed, with a fixed MP4 uploaded to the thread. Then copy the film engine in and adapt it (fonts, logo, skins, no player), and write the zod schema. |
+| **Wed, Dec 10** | `render_clip` with stills and self-check, the style skill, `publish_clip`, approval and `post_clip`. Landing page with the example clip, README. A first full demo recording in the evening as a backup.                                                                                                                                |
+| **Thu, Dec 11** | Final demo video (real PR → clip → approve), make the repo public, post on X with @eve and the challenge. One eval if time allows.                                                                                                                                                                                                      |
 
 The time zone of the deadline isn't on the challenge page. Plan to submit by Thursday midday.
 
-**Cut first, in this order:** gallery, square and portrait formats, Deploy button, `code` and `stat` scenes, the allow-list env variable, the extra evals.
+**Cut first, in this order:** gallery, square and portrait formats, Deploy button, the `split`, `pipeline` and `feed` kinds, the second skin, the allow-list env variable, the extra evals.
 
 ## Ideas that cost little
 
-- Two style skills, and the same PR rendered in both for ten seconds of the demo.
+- Two skins, and the same PR rendered in both for ten seconds of the demo. The engine already switches skins, so this costs one skin file.
 - Show the self-check in the demo: the agent looks at its stills and renders again.
 - Deny → the agent asks what to change and renders again.
 
@@ -184,12 +198,14 @@ The time zone of the deadline isn't on the challenge page. Plan to submit by Thu
 3. **Who may subscribe:** keep the allow-list. Without `onSubscribe`, any session can subscribe to any repo where the app is installed, private ones included (`channels/github/index.mdx:149`).
 4. **Model:** `agent/agent.ts` still says `openai/gpt-6-luna-fast`. Suggested: a Claude model with vision through the AI Gateway, because the self-check needs to see the stills.
 5. **Demo repo:** which of our own repos does the demo PR live in?
+6. **Publishing the film engine:** it comes from the private `secani` repo. Is it fine for it to be public in shipclip, and under MIT?
+7. **End card:** which logo closes the clip: shipclip's, or the watched repo's name in type?
 
 ## Risks
 
 - **Two Connect setups need a browser click:** Slack and GitHub. Without them nothing runs end to end.
 - **Subscriptions are experimental** and can only be tested on the deployed agent, which slows testing. The "already merged" path can be tested without waiting for a webhook.
-- **Rendering in Vercel Sandbox is unverified** (ffmpeg install, duration). Fallback: eve's Docker sandbox, or rendering in the function without a sandbox.
+- **Rendering in Vercel Sandbox is unverified** (ffmpeg and Chromium install, duration). Chromium makes the snapshot heavier than the first plan's canvas renderer; in return the renderer already exists with fourteen scene kinds. Fallback: eve's Docker sandbox for the demo.
 - **Quality of the clips** decides the entry. The style skill plus fixed scene templates keep it under control.
 - **Commits by an author outside the Vercel team are blocked by Vercel** until they're on GitHub. Pushing first, then deploying works; the cleaner fix is adding the GitHub account to the Vercel team.
 - **Not checked in the review:** the eve registry (`eve registry search`), because the review machine had Node 22 and the CLI needs Node 24 or newer.
