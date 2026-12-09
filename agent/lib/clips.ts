@@ -19,4 +19,4 @@ export function newClipId(): string {
 }
 
 export const LAUNCH_CHANNEL_NAME =
-  process.env.SHIPCLIP_LAUNCH_CHANNEL_NAME ?? "#launches";
+  process.env.SHIPMAS_LAUNCH_CHANNEL_NAME ?? "#launches";

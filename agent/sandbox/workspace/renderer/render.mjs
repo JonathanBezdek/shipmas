@@ -24,7 +24,7 @@ if (!file) {
 }
 const started = Date.now();
 const script = JSON.parse(readFileSync(file, 'utf8'));
-const dir = mkdtempSync(join(tmpdir(), 'shipclip-'));
+const dir = mkdtempSync(join(tmpdir(), 'shipmas-'));
 const page = join(dir, 'clip.html');
 writeFileSync(page, buildPage(script, { skin: arg('skin') }));
 const out = arg('out', file.replace(/\.json$/, '.mp4'));

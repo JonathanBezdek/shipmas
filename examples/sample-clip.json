@@ -1,5 +1,5 @@
 {
-  "title": "shipclip itself: from a merged PR to a clip",
+  "title": "shipmas itself: from a merged PR to a clip",
   "skin": "reference",
   "scenes": [
     {
@@ -21,7 +21,7 @@
       "kind": "command",
       "at": 2.8,
       "dur": 3,
-      "text": "@shipclip clip owner/repo#123",
+      "text": "@shipmas clip owner/repo#123",
       "typeAt": 0.2,
       "cps": 14,
       "size": 72,
@@ -55,8 +55,8 @@
       "kind": "end",
       "at": 12.4,
       "dur": 2.6,
-      "word": "shipclip",
-      "url": "jonathanbezdek/shipclip"
+      "word": "shipmas",
+      "url": "jonathanbezdek/shipmas"
     }
   ]
 }

@@ -1,8 +1,8 @@
-# shipclip design
+# shipmas design
 
-shipclip's own look, built the way Vercel builds on-brand work: one set of tokens and type, written down once, read by every person and agent that makes a page, a report or a clip.
+shipmas's own look, built the way Vercel builds on-brand work: one set of tokens and type, written down once, read by every person and agent that makes a page, a report or a clip.
 
-shipclip is not a Vercel product. It uses Geist (open source, `geist` on npm) and a neutral palette, but never the Vercel logo, wordmark or voice. For the method, see Vercel's own guide at https://vercel.com/design.md; that file is for Vercel-authored artifacts, so take its principles (restraint, real evidence, one grid, scale per canvas), not its branding.
+shipmas is not a Vercel product. It uses Geist (open source, `geist` on npm) and a neutral palette, but never the Vercel logo, wordmark or voice. For the method, see Vercel's own guide at https://vercel.com/design.md; that file is for Vercel-authored artifacts, so take its principles (restraint, real evidence, one grid, scale per canvas), not its branding.
 
 ## Type
 

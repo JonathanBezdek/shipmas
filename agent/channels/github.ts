@@ -2,7 +2,7 @@ import { connectGitHubCredentials } from "@vercel/connect/eve";
 import { githubChannel } from "eve/channels/github";
 import { ALLOWED_OWNERS as OWNERS } from "../lib/github";
 
-// Subscriptions only: shipclip never answers @-mentions on GitHub. A session on any channel (eve today,
+// Subscriptions only: shipmas never answers @-mentions on GitHub. A session on any channel (eve today,
 // Slack later) calls eve__subscribe for pull_request.closed on one PR and wakes up when it merges.
 
 type PullRequestPayload = {
@@ -21,7 +21,7 @@ type PullRequestPayload = {
 };
 
 export default githubChannel({
-  credentials: connectGitHubCredentials("github/shipclip"),
+  credentials: connectGitHubCredentials("github/shipmas"),
   onComment: () => null,
   experimental: {
     subscriptions: {
@@ -34,7 +34,7 @@ export default githubChannel({
             : String(subscription.input.repo).toLowerCase();
         if (!OWNERS.includes(owner)) {
           throw new Error(
-            `shipclip only watches repos of ${OWNERS.join(", ")}. ${owner || "That account"} is not on the list.`,
+            `shipmas only watches repos of ${OWNERS.join(", ")}. ${owner || "That account"} is not on the list.`,
           );
         }
         if (!repo || subscription.input.number === undefined) {

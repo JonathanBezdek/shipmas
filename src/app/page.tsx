@@ -1,8 +1,8 @@
 const steps = [
   {
     title: "Ask in Slack",
-    body: "Mention shipclip with a pull request. It reads the PR and watches it until it merges.",
-    code: "@shipclip clip owner/repo#123",
+    body: "Mention shipmas with a pull request. It reads the PR and watches it until it merges.",
+    code: "@shipmas clip owner/repo#123",
   },
   {
     title: "It renders on merge",
@@ -21,7 +21,7 @@ export default function Home() {
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-24 px-6 py-24">
       <section className="flex flex-col gap-10">
         <div className="flex flex-col gap-4">
-          <p className="font-mono text-sm text-muted">shipclip</p>
+          <p className="font-mono text-sm text-muted">shipmas</p>
           <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
             Merge a pull request, get a launch clip in Slack.
           </h1>
@@ -62,7 +62,7 @@ export default function Home() {
         </span>
         <a
           className="text-accent hover:underline"
-          href="https://github.com/JonathanBezdek/shipclip"
+          href="https://github.com/JonathanBezdek/shipmas"
         >
           GitHub
         </a>

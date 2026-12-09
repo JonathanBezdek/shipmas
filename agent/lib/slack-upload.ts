@@ -8,11 +8,11 @@ export type SlackTarget = {
   teamId?: string;
 };
 
-/** The bot token: SLACK_BOT_TOKEN when set, otherwise the Connect connector `slack/shipclip`. */
+/** The bot token: SLACK_BOT_TOKEN when set, otherwise the Connect connector `slack/shipmas`. */
 export async function slackBotToken() {
   if (process.env.SLACK_BOT_TOKEN) return process.env.SLACK_BOT_TOKEN;
   const { connectSlackCredentials } = await import("@vercel/connect/eve");
-  return connectSlackCredentials("slack/shipclip").botToken;
+  return connectSlackCredentials("slack/shipmas").botToken;
 }
 
 export async function uploadToSlack(

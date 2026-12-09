@@ -1,4 +1,4 @@
-# shipclip: plan to submission (December 11)
+# shipmas: plan to submission (December 11)
 
 Status (Dec 9): built on branch `claude/project-thread-r07fnd` and tested through the eve channel on a preview deployment, except what is unchecked. Steps that need Jonathan are in `MANUAL-STEPS.md`. Reviewed on December 8 against the eve 1.10.0 docs (`node_modules/eve/docs`; doc paths below are relative to that folder) and npm. Points marked **Open** still need checking.
 
@@ -29,15 +29,15 @@ So the tools must not assume a Slack thread:
 
 ## Goal
 
-In Slack you say which PR to watch. Once it's merged, shipclip renders a short launch clip in your style and posts it in the thread. After your approval it goes to `#launches`.
+In Slack you say which PR to watch. Once it's merged, shipmas renders a short launch clip in your style and posts it in the thread. After your approval it goes to `#launches`.
 
 ## How someone uses it (also the demo)
 
 1. Deploy the project to Vercel and connect the Slack app, the GitHub app and a Blob store through Vercel Connect. Each connector needs a click in the dashboard.
 2. Invite the bot to a channel and to the launch channel. Install the GitHub app on the repo.
-3. `@shipclip clip <owner>/<repo>#123 when it merges`, with a repo where the app is installed. shipclip reads the PR and confirms that it's watching. If the PR is already merged, it renders right away.
+3. `@shipmas clip <owner>/<repo>#123 when it merges`, with a repo where the app is installed. shipmas reads the PR and confirms that it's watching. If the PR is already merged, it renders right away.
 4. PR merged → about a minute later the clip plays in the thread, with **Approve / Deny**.
-5. Approve → the clip appears in `#launches`. Deny → shipclip asks what to change and renders again.
+5. Approve → the clip appears in `#launches`. Deny → shipmas asks what to change and renders again.
 6. Make it your own: edit the **style skill**.
 
 ## Architecture
@@ -77,10 +77,10 @@ src/app/                     website: landing page with an example clip
 
 ### 1. Slack channel (`agent/channels/slack.ts`)
 
-- [ ] Credentials through Connect: `connectSlackCredentials("slack/shipclip")`.
+- [ ] Credentials through Connect: `connectSlackCredentials("slack/shipmas")`.
 - [ ] The Slack app needs the `files:write` scope for clip uploads; reinstall after adding it.
 - [ ] The bot must be a member of the launch channel.
-- **Not set up yet.** Built last; see "Building without Slack". Blocked by the Slack connector, which needs a browser click in the Vercel dashboard (Connect → Slack, name `shipclip`) or `npx eve add channel/slack` on a local machine.
+- **Not set up yet.** Built last; see "Building without Slack". Blocked by the Slack connector, which needs a browser click in the Vercel dashboard (Connect → Slack, name `shipmas`) or `npx eve add channel/slack` on a local machine.
 
 ### 2. GitHub channel with subscriptions (`agent/channels/github.ts`)
 
@@ -157,7 +157,7 @@ What changes, so it ships videos instead of building artifacts:
 
 - [x] `approval: { request: always(), prompt }` with its own prompt: "Post this clip to #launches?". In Slack that shows as **Approve / Deny** buttons.
 - [x] Small input: the clip's Blob key and a title. The approval card prints the tool input (`human-in-the-loop.md:104`).
-- [ ] After approval: upload the file to the channel from `SHIPCLIP_LAUNCH_CHANNEL` with the same upload helper. (Written; without Slack it answers "would post". Untested.)
+- [ ] After approval: upload the file to the channel from `SHIPMAS_LAUNCH_CHANNEL` with the same upload helper. (Written; without Slack it answers "would post". Untested.)
 - [x] Post each clip once: record "posted" per clip key in Blob and check before uploading. A replayed step can run the tool twice.
 - Only the person who asked for the clip can approve by default (`_parts/human-in-the-loop/authorizing-responses.md:3`). A `response` policy for other approvers comes later.
 

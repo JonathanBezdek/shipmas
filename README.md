@@ -1,12 +1,12 @@
-# shipclip
+# shipmas
 
 Merge a pull request, get a launch clip in Slack.
 
 <video src="public/example-clip.mp4" poster="public/example-clip-poster.jpg" controls muted width="960"></video>
 
-[Example clip (MP4)](public/example-clip.mp4), rendered by shipclip from [examples/sample-clip.json](examples/sample-clip.json).
+[Example clip (MP4)](public/example-clip.mp4), rendered by shipmas from [examples/sample-clip.json](examples/sample-clip.json).
 
-You tell shipclip in Slack which pull request to watch. When it merges, an [eve](https://eve.dev) agent reads the PR, writes a 8 to 15 second clip script from its title, description and diff, renders it to MP4 in a Vercel Sandbox, looks at stills of its own render, and posts the clip in your thread. After you approve, it goes to your launch channel.
+You tell shipmas in Slack which pull request to watch. When it merges, an [eve](https://eve.dev) agent reads the PR, writes a 8 to 15 second clip script from its title, description and diff, renders it to MP4 in a Vercel Sandbox, looks at stills of its own render, and posts the clip in your thread. After you approve, it goes to your launch channel.
 
 No video model is used. Every frame is drawn by a small film engine in headless Chromium from a JSON script, so the clip only shows words and numbers that are in the PR.
 
@@ -16,17 +16,17 @@ No video model is used. Every frame is drawn by a small film engine in headless 
 
 1. Deploy this repo to Vercel.
 2. Add a Blob store to the project (Storage → Blob, public). This sets `BLOB_READ_WRITE_TOKEN`.
-3. In **Connect**, create a GitHub connector named `shipclip`. Give its App **Pull requests: Read-only** and the **Pull request** webhook event, and install it on the repos you want to watch.
-4. In **Connect**, create a Slack connector named `shipclip` with the `files:write` scope. Invite the bot to your channel and to the launch channel.
+3. In **Connect**, create a GitHub connector named `shipmas`. Give its App **Pull requests: Read-only** and the **Pull request** webhook event, and install it on the repos you want to watch.
+4. In **Connect**, create a Slack connector named `shipmas` with the `files:write` scope. Invite the bot to your channel and to the launch channel.
 5. Set the env vars below and redeploy. The first deploy builds the sandbox snapshot (ffmpeg, Chromium, the renderer), which takes a few minutes.
-6. In Slack: `@shipclip clip <owner>/<repo>#123 when it merges`.
+6. In Slack: `@shipmas clip <owner>/<repo>#123 when it merges`.
 
 | Variable                       | What it is                                                                                                               |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `SHIPCLIP_ALLOWED_OWNERS`      | GitHub owners whose repos may be watched, comma-separated, lowercase. Default `jonathanbezdek`.                          |
-| `SHIPCLIP_LAUNCH_CHANNEL`      | Slack channel ID that approved clips go to. Without it, approving answers "would post … to #launches" and posts nothing. |
-| `SHIPCLIP_LAUNCH_CHANNEL_NAME` | The channel's name for messages, default `#launches`.                                                                    |
-| `SHIPCLIP_SLACK_CONNECTED`     | `1` once the Slack connector exists (or set `SLACK_BOT_TOKEN`).                                                          |
+| `SHIPMAS_ALLOWED_OWNERS`      | GitHub owners whose repos may be watched, comma-separated, lowercase. Default `jonathanbezdek`.                          |
+| `SHIPMAS_LAUNCH_CHANNEL`      | Slack channel ID that approved clips go to. Without it, approving answers "would post … to #launches" and posts nothing. |
+| `SHIPMAS_LAUNCH_CHANNEL_NAME` | The channel's name for messages, default `#launches`.                                                                    |
+| `SHIPMAS_SLACK_CONNECTED`     | `1` once the Slack connector exists (or set `SLACK_BOT_TOKEN`).                                                          |
 | `GITHUB_TOKEN`                 | Optional. Raises the GitHub API limit when reading public PRs.                                                           |
 
 ## Local development
@@ -58,7 +58,7 @@ Subscriptions only work on a deployed agent. A PR that is already merged renders
 | Scene kinds and their fields                                                  | `agent/lib/clip-script.ts` (zod) and `renderer/film.js`                                                     |
 | The flow and the agent's rules                                                | `agent/instructions.md`                                                                                     |
 | Model                                                                         | `agent/agent.ts` (default `anthropic/claude-sonnet-5.5` via AI Gateway; it needs vision for the self-check) |
-| Who may subscribe                                                             | `SHIPCLIP_ALLOWED_OWNERS` and `onSubscribe` in `agent/channels/github.ts`                                   |
+| Who may subscribe                                                             | `SHIPMAS_ALLOWED_OWNERS` and `onSubscribe` in `agent/channels/github.ts`                                   |
 
 ## How it works
 

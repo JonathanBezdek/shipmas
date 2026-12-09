@@ -1,5 +1,5 @@
 // Builds the page that render.mjs screenshots: the engine, the skins, the script and the fonts inlined, so a
-// render needs no network. Internal step only; shipclip ships the MP4 and stills, not this page.
+// render needs no network. Internal step only; shipmas ships the MP4 and stills, not this page.
 //
 //   node build.mjs <clip.json> [--out clip.html] [--skin reference|light]
 import { readFileSync, writeFileSync } from 'node:fs';

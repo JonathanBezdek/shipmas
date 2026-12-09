@@ -1,10 +1,10 @@
 // Small GitHub REST helpers. Public repos work without a token (60 requests an hour per IP); set
 // GITHUB_TOKEN to raise the limit. Repos of the allowed owners are also read with the GitHub App's
-// installation token from Connect (`github/shipclip`) once that connector exists, so private repos work.
+// installation token from Connect (`github/shipmas`) once that connector exists, so private repos work.
 
 /** Accounts whose repos sessions may watch and read privately. Lowercase. */
 export const ALLOWED_OWNERS = (
-  process.env.SHIPCLIP_ALLOWED_OWNERS ?? "jonathanbezdek"
+  process.env.SHIPMAS_ALLOWED_OWNERS ?? "jonathanbezdek"
 )
   .split(",")
   .map((o) => o.trim().toLowerCase())
@@ -14,7 +14,7 @@ export const ALLOWED_OWNERS = (
 async function appToken(): Promise<string | null> {
   try {
     const { getToken } = await import("@vercel/connect");
-    return await getToken("github/shipclip", { subject: { type: "app" } });
+    return await getToken("github/shipmas", { subject: { type: "app" } });
   } catch {
     return null;
   }
@@ -79,7 +79,7 @@ async function ghOnce<T>(
   const headers: Record<string, string> = {
     accept: "application/vnd.github+json",
     "x-github-api-version": "2022-11-28",
-    "user-agent": "shipclip",
+    "user-agent": "shipmas",
   };
   if (process.env.GITHUB_TOKEN)
     headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
@@ -91,7 +91,7 @@ async function ghOnce<T>(
     const left = res.headers.get("x-ratelimit-remaining");
     const hint =
       res.status === 404
-        ? ` The repo may be private: shipclip reads private repos only for ${ALLOWED_OWNERS.join(", ")}, through the GitHub App.`
+        ? ` The repo may be private: shipmas reads private repos only for ${ALLOWED_OWNERS.join(", ")}, through the GitHub App.`
         : left === "0"
           ? " GitHub's unauthenticated rate limit is used up; set GITHUB_TOKEN or wait an hour."
           : "";

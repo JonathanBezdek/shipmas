@@ -4,7 +4,7 @@ import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "shipclip",
+  title: "shipmas",
   description: "Merge a pull request, get a launch clip in Slack.",
 };
 

@@ -1,4 +1,4 @@
-// shipclip film engine, adapted from the feature-film skill: every frame is a pure function of time.
+// shipmas film engine, adapted from the feature-film skill: every frame is a pure function of time.
 //
 //   const film = Film.mount(stageElement, script); film.render(seconds); film.duration
 //

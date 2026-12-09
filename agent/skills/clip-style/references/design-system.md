@@ -1,7 +1,7 @@
 # The clip design system
 
 Adapted from the feature-film skill's teardown of three launch films (a flow loop, a board launch and an
-agent framework launch). Everything below is what they share. shipclip keeps all of it; a skin only swaps
+agent framework launch). Everything below is what they share. shipmas keeps all of it; a skin only swaps
 colours.
 
 ## What every frame has in common

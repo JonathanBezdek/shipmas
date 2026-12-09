@@ -38,16 +38,16 @@ export default defineTool({
     const posted = await found(blobPosted(clipId));
     if (posted) return { status: "already posted", clipId, url: video.url };
 
-    const channelId = process.env.SHIPCLIP_LAUNCH_CHANNEL;
+    const channelId = process.env.SHIPMAS_LAUNCH_CHANNEL;
     const hasSlack = Boolean(
-      process.env.SLACK_BOT_TOKEN || process.env.SHIPCLIP_SLACK_CONNECTED,
+      process.env.SLACK_BOT_TOKEN || process.env.SHIPMAS_SLACK_CONNECTED,
     );
     if (!channelId || !hasSlack) {
       return {
         status: "would post",
         message: `would post ${video.url} to ${LAUNCH_CHANNEL_NAME}`,
         reason: !channelId
-          ? "SHIPCLIP_LAUNCH_CHANNEL is not set"
+          ? "SHIPMAS_LAUNCH_CHANNEL is not set"
           : "Slack is not connected yet",
         clipId,
         url: video.url,
