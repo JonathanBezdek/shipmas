@@ -181,8 +181,9 @@ export const feedScene = z.object({
   kind: z.literal("feed"),
   ...base,
   title: z.string().min(1).max(24).optional(),
+  // Plain arrays, not tuples: tuples convert to draft-07 `items: [...]`, which model providers reject.
   rows: z
-    .array(z.tuple([z.string(), z.string(), z.string()]))
+    .array(z.array(z.string()).length(3).describe("[where, who, what]"))
     .min(3)
     .max(20),
   rowEvery: z.number().min(0.3).max(3).optional(),
@@ -211,7 +212,11 @@ export const splitScene = z.object({
   ...base,
   title: timedText,
   child: splitChild,
-  box: z.tuple([z.number(), z.number(), z.number(), z.number()]).optional(),
+  box: z
+    .array(z.number())
+    .length(4)
+    .optional()
+    .describe("[x, y, width, height]"),
   scale: z.number().min(0.3).max(0.8).optional(),
 });
 
