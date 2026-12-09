@@ -15,7 +15,11 @@ async function appToken(): Promise<string | null> {
   try {
     const { getToken } = await import("@vercel/connect");
     return await getToken("github/shipmas", { subject: { type: "app" } });
-  } catch {
+  } catch (error) {
+    console.warn(
+      "shipmas: no GitHub App token",
+      error instanceof Error ? `${error.name}: ${error.message}` : error,
+    );
     return null;
   }
 }
