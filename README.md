@@ -21,13 +21,13 @@ No video model is used. Every frame is drawn by a small film engine in headless 
 5. Set the env vars below and redeploy. The first deploy builds the sandbox snapshot (ffmpeg, Chromium, the renderer), which takes a few minutes.
 6. In Slack: `@shipmas clip <owner>/<repo>#123 when it merges`.
 
-| Variable                       | What it is                                                                                                               |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| Variable                      | What it is                                                                                                               |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `SHIPMAS_ALLOWED_OWNERS`      | GitHub owners whose repos may be watched, comma-separated, lowercase. Default `jonathanbezdek`.                          |
 | `SHIPMAS_LAUNCH_CHANNEL`      | Slack channel ID that approved clips go to. Without it, approving answers "would post … to #launches" and posts nothing. |
 | `SHIPMAS_LAUNCH_CHANNEL_NAME` | The channel's name for messages, default `#launches`.                                                                    |
 | `SHIPMAS_SLACK_CONNECTED`     | `1` once the Slack connector exists (or set `SLACK_BOT_TOKEN`).                                                          |
-| `GITHUB_TOKEN`                 | Optional. Raises the GitHub API limit when reading public PRs.                                                           |
+| `GITHUB_TOKEN`                | Optional. Raises the GitHub API limit when reading public PRs.                                                           |
 
 ## Local development
 
@@ -58,7 +58,7 @@ Subscriptions only work on a deployed agent. A PR that is already merged renders
 | Scene kinds and their fields                                                  | `agent/lib/clip-script.ts` (zod) and `renderer/film.js`                                                     |
 | The flow and the agent's rules                                                | `agent/instructions.md`                                                                                     |
 | Model                                                                         | `agent/agent.ts` (default `anthropic/claude-sonnet-5.5` via AI Gateway; it needs vision for the self-check) |
-| Who may subscribe                                                             | `SHIPMAS_ALLOWED_OWNERS` and `onSubscribe` in `agent/channels/github.ts`                                   |
+| Who may subscribe                                                             | `SHIPMAS_ALLOWED_OWNERS` and `onSubscribe` in `agent/channels/github.ts`                                    |
 
 ## How it works
 
