@@ -175,9 +175,10 @@ What changes, so it ships videos instead of building artifacts:
 
 ### 12. Evals (`evals/`, using eve's tool stubs)
 
-- [ ] One case first: event "merged" → `render_clip`, then asks for approval and **never** posts without it.
+- [x] One case first: event "merged" → `render_clip`, then asks for approval and **never** posts without it.
 - If time allows: "Clip #123 when it merges" → calls `eve__subscribe` with the right `owner`/`repo`/`number`; "closed without merge" → no clip.
 - The eve channel must grant `allowToolStubs` to the eval runner; stubs are rejected by default (`evals/tool-stubs.mdx:72`).
+- Done in `evals/merged-needs-approval.eval.ts`, 8/8 gates on Dec 9 (`npx eve eval`). Stubs are granted only to the local-dev caller in `agent/channels/eve.ts`. It asserts `eve__subscribe` is not called instead of stubbing it.
 - `eve__subscribe` throws outside a deployed agent, so stub it. Simulate the merge by sending the same string `onEvent` returns.
 
 ### 13. README and repo

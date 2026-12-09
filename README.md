@@ -35,6 +35,7 @@ No video model is used. Every frame is drawn by a small film engine in headless 
 npm install
 npm run dev          # website and agent
 npx eve              # talk to the agent in the terminal
+npx eve eval         # evals/: a merge renders, publishes and stops at the approval
 ```
 
 The renderer runs without eve:
