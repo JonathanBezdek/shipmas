@@ -1,6 +1,6 @@
 # shipclip: plan to submission (December 11)
 
-Status: plan only, nothing below is built yet unless checked. Reviewed on December 8 against the eve 1.10.0 docs (`node_modules/eve/docs`; doc paths below are relative to that folder) and npm. Points marked **Open** still need checking.
+Status (Dec 9): built on branch `claude/project-thread-r07fnd` and tested through the eve channel on a preview deployment, except what is unchecked. Steps that need Jonathan are in `MANUAL-STEPS.md`. Reviewed on December 8 against the eve 1.10.0 docs (`node_modules/eve/docs`; doc paths below are relative to that folder) and npm. Points marked **Open** still need checking.
 
 ## What the review changed
 
@@ -84,9 +84,9 @@ src/app/                     website: landing page with an example clip
 
 ### 2. GitHub channel with subscriptions (`agent/channels/github.ts`)
 
-- [ ] `githubChannel` with Connect credentials and `onComment: () => null`: no bot in GitHub comments, only subscriptions.
+- [x] `githubChannel` with Connect credentials and `onComment: () => null`: no bot in GitHub comments, only subscriptions.
 - [ ] Enable the `pull_request` webhook event on the GitHub App and accept it on the installation. Without it `eve__subscribe` rejects the subscription; an installation that hasn't accepted the new event passes the check and still receives nothing (`channels/github/index.mdx:125`).
-- [ ] `experimental.subscriptions`:
+- [x] `experimental.subscriptions`:
   - `events: ["pull_request.closed"]`
   - `onSubscribe` allows only our own owners (hard-coded list to start with) and returns `{ input }` with `owner` and `repo` lowercased. Input matches exactly and must be lowercase (`channels/github/index.mdx:127`).
   - `onEvent` returns `null` unless `payload.pull_request.merged`. Otherwise it returns its own short message: repo, number, title, merge SHA, URL. The default message is the raw webhook JSON cut at 8,000 characters, which can lose the title and body (`channels/github/index.mdx:140`).
@@ -96,9 +96,9 @@ src/app/                     website: landing page with an example clip
 
 ### 3. Reading the PR (`agent/tools/read_pull_request.ts`)
 
-- [ ] Our own tool: title, description, changed files, diff summary, and whether the PR is merged.
-- [ ] Public repos only for the submission, through the GitHub REST API without a token (60 requests per hour).
-- [ ] The agent calls it in the first turn. If the PR is already merged it skips the subscription and renders.
+- [x] Our own tool: title, description, changed files, diff summary, and whether the PR is merged.
+- [x] Public repos only for the submission, through the GitHub REST API without a token (60 requests per hour).
+- [x] The agent calls it in the first turn. If the PR is already merged it skips the subscription and renders.
 - Later: private repos with `ctx.getToken(connect("github/..."))`.
 
 ### 4. The clip script: the contract between skill and renderer
@@ -108,7 +108,7 @@ The contract is the film script the `feature-film` engine already reads: JSON wi
 - Scene kinds for the submission: `headline` (words that build), `pr` (a pull request card), `terminal` (typed commands), `command` (an install line) and `end` (the repo and PR in type; a logo comes later).
 - If time allows: `split` (title left, small vignette right), `pipeline` and `feed`. The engine also has `window`, `board`, `register`, `matrix`, `decision` and `loop`; they stay out of the schema until a clip needs them.
 - Format: 1920 × 1080, 30 fps, H.264. Limits: 8 to 15 s in total, each title or caption at most six words.
-- [ ] Write the zod schema for these kinds in `agent/lib/clip-script.ts`, taken from the engine's fields. `render_clip` validates with it, so a script the engine can't draw never reaches the sandbox.
+- [x] Write the zod schema for these kinds in `agent/lib/clip-script.ts`, taken from the engine's fields. `render_clip` validates with it, so a script the engine can't draw never reaches the sandbox.
 
 The skill decides how to fill the scenes: tone, which kinds in which order, what's worth showing. Colours and fonts are a skin, never values in a script.
 
@@ -118,52 +118,52 @@ Source: `secani/.claude/skills/feature-film/` (`engine/film.js`, `engine/build.m
 
 What changes, so it ships videos instead of building artifacts:
 
-- [ ] **Output is the MP4 and stills only.** Drop the player page as a deliverable, the artifact publishing, the contact sheet hand-over and the `script.md` beat sheet. `build.mjs` stays as an internal step that `render.mjs` uses to get the page it screenshots; the play, scrub and skin controls come out.
-- [ ] **No network while rendering.** The page loads Geist from Google Fonts today. Bundle the Geist and Geist Mono files in `renderer/fonts/` and load them with `@font-face`.
-- [ ] **No Secani paths.** `build.mjs` reads `public/brand/secani-logo-on-dark.svg` from the repo root, and `render.mjs` requires `@playwright/test`. Take the logo out of the end card for now and use the `playwright` package with the Chromium installed in `prepare`.
-- [ ] **Skins move to `renderer/skins.json`.** Keep the neutral `reference` look as the default and add one more skin. "Make it your own" is then: edit a skin and the style skill.
-- [ ] **Stills at 960 px wide** for the self-check, at the moment each scene lands.
-- [ ] **The skill becomes `clip-style`.** Keep the arc (hook, mechanism, proof, mark), the frame checklist and the copy rules. Replace "find the feature in the product" with "read the PR". The rule "a capability on screen must exist in the code" becomes: every word and number comes from the PR's title, description or diff; nothing is invented.
-- [ ] Leave out what is specific to Secani or to other people's films: the examples (Nordlicht sample data), the glossary rule, the Secani skin and logo, and the three second-by-second breakdowns of third-party launch films.
-- [ ] Testable locally without eve: `node render.mjs clip.json --out out.mp4`, and `--stills 2,7,13`.
+- [x] **Output is the MP4 and stills only.** Drop the player page as a deliverable, the artifact publishing, the contact sheet hand-over and the `script.md` beat sheet. `build.mjs` stays as an internal step that `render.mjs` uses to get the page it screenshots; the play, scrub and skin controls come out.
+- [x] **No network while rendering.** The page loads Geist from Google Fonts today. Bundle the Geist and Geist Mono files in `renderer/fonts/` and load them with `@font-face`.
+- [x] **No Secani paths.** `build.mjs` reads `public/brand/secani-logo-on-dark.svg` from the repo root, and `render.mjs` requires `@playwright/test`. Take the logo out of the end card for now and use the `playwright` package with the Chromium installed in `prepare`.
+- [x] **Skins move to `renderer/skins.json`.** Keep the neutral `reference` look as the default and add one more skin. "Make it your own" is then: edit a skin and the style skill.
+- [x] **Stills at 960 px wide** for the self-check, at the moment each scene lands.
+- [x] **The skill becomes `clip-style`.** Keep the arc (hook, mechanism, proof, mark), the frame checklist and the copy rules. Replace "find the feature in the product" with "read the PR". The rule "a capability on screen must exist in the code" becomes: every word and number comes from the PR's title, description or diff; nothing is invented.
+- [x] Leave out what is specific to Secani or to other people's films: the examples (Nordlicht sample data), the glossary rule, the Secani skin and logo, and the three second-by-second breakdowns of third-party launch films.
+- [x] Testable locally without eve: `node render.mjs clip.json --out out.mp4`, and `--stills 2,7,13`.
 
 **Decided (Dec 9):** the repo stays private. The engine comes from the private `secani` repo and is not published. The challenge asks for a public repository, so before submitting, either this decision changes or the engine is swapped for something that can be public.
 
 ### 6. Sandbox (`agent/sandbox/sandbox.ts`)
 
-- [ ] Vercel Sandbox. `prepare` runs `sudo apt-get update && sudo apt-get install -y ffmpeg`, then `npm ci` in `renderer/` and `npx playwright install --with-deps chromium`, all captured in the snapshot.
+- [x] Vercel Sandbox. `prepare` runs `sudo apt-get update && sudo apt-get install -y ffmpeg`, then `npm ci` in `renderer/` and `npx playwright install --with-deps chromium`, all captured in the snapshot.
 - The default image is Ubuntu with Node 26 and passwordless `sudo` (`sandbox/docker.mdx:34`), so the installs are supported.
 - A failing `prepare` stops the deployment (`guides/deployment/vercel.mdx:44`). Try it on a preview deployment first.
-- **Open:** whether Chromium installs and starts in the sandbox, and how long one render takes. The skill reports about one second of wall time per second of film in a cloud session; a 15 s clip is 450 screenshots. First thing to test, with one of the skill's example scripts.
+- **Checked (Dec 9):** Chromium 159 and ffmpeg 8 install and start in `prepare`. A 15 s clip renders in about 25 s on 4 vCPU; the 48 s example took 110 s. Was open: The skill reports about one second of wall time per second of film in a cloud session; a 15 s clip is 450 screenshots. First thing to test, with one of the skill's example scripts.
 - Fallback if Chromium doesn't run there: render in eve's Docker sandbox for the demo.
 
 ### 7. Render tool (`agent/tools/render_clip.ts`)
 
-- [ ] Input is the clip script (the zod schema from piece 4).
-- [ ] Writes the JSON into the sandbox, runs `render.mjs` once for the stills and once for the MP4, returns the path and 2–3 stills.
-- [ ] Stills go to the model as images: `toolOutput.content([... toolOutputPart.file(base64, { mediaType: "image/png" })])`. eve warns above 3 MiB (`tools/index.mdx:185`).
-- [ ] Self-check against the frame checklist in the style skill: one idea per frame, nothing cut off, every typed line finished before the cut. If a still fails, the agent fixes the script and renders once more.
-- [ ] Report progress with `label.delta`. Slack clears the thread status after 2 minutes without it (`channels/slack/_parts/reference/delivery-and-hitl.mdx:24`).
+- [x] Input is the clip script (the zod schema from piece 4).
+- [x] Writes the JSON into the sandbox, runs `render.mjs` once for the stills and once for the MP4, returns the path and 2–3 stills.
+- [x] Stills go to the model as images: `toolOutput.content([... toolOutputPart.file(base64, { mediaType: "image/png" })])`. eve warns above 3 MiB (`tools/index.mdx:185`).
+- [x] Self-check against the frame checklist in the style skill: one idea per frame, nothing cut off, every typed line finished before the cut. If a still fails, the agent fixes the script and renders once more.
+- [x] Report progress with `label.delta`. Slack clears the thread status after 2 minutes without it (`channels/slack/_parts/reference/delivery-and-hitl.mdx:24`).
 - If a render takes more than about a minute, it becomes a workflow tool (task).
 
 ### 8. Storage and draft in Slack (`agent/tools/publish_clip.ts`)
 
-- [ ] Add `@vercel/blob` to `package.json`.
-- [ ] Read the MP4 from the sandbox with `sandbox.readBinaryFile`, store it with `put()`, return the URL.
-- [ ] Upload it into the thread with `agent/lib/slack-upload.ts`: `files.getUploadURLExternal` → POST the bytes → `files.completeUploadExternal` with `channel_id` and `thread_ts` from `ctx.channel.metadata`.
-- [ ] Post the Blob URL next to the clip, so it can be shared outside Slack.
+- [x] Add `@vercel/blob` to `package.json`.
+- [x] Read the MP4 from the sandbox with `sandbox.readBinaryFile`, store it with `put()`, return the URL.
+- [ ] Upload it into the thread with `agent/lib/slack-upload.ts` (written, untested until Slack exists): `files.getUploadURLExternal` → POST the bytes → `files.completeUploadExternal` with `channel_id` and `thread_ts` from `ctx.channel.metadata`.
+- [x] Post the Blob URL next to the clip, so it can be shared outside Slack.
 
 ### 9. Approval and posting (`agent/tools/post_clip.ts`)
 
-- [ ] `approval: { request: always(), prompt }` with its own prompt: "Post this clip to #launches?". In Slack that shows as **Approve / Deny** buttons.
-- [ ] Small input: the clip's Blob key and a title. The approval card prints the tool input (`human-in-the-loop.md:104`).
-- [ ] After approval: upload the file to the channel from `SHIPCLIP_LAUNCH_CHANNEL` with the same upload helper.
-- [ ] Post each clip once: record "posted" per clip key in Blob and check before uploading. A replayed step can run the tool twice.
+- [x] `approval: { request: always(), prompt }` with its own prompt: "Post this clip to #launches?". In Slack that shows as **Approve / Deny** buttons.
+- [x] Small input: the clip's Blob key and a title. The approval card prints the tool input (`human-in-the-loop.md:104`).
+- [ ] After approval: upload the file to the channel from `SHIPCLIP_LAUNCH_CHANNEL` with the same upload helper. (Written; without Slack it answers "would post". Untested.)
+- [x] Post each clip once: record "posted" per clip key in Blob and check before uploading. A replayed step can run the tool twice.
 - Only the person who asked for the clip can approve by default (`_parts/human-in-the-loop/authorizing-responses.md:3`). A `response` policy for other approvers comes later.
 
 ### 10. Website (`src/app/`, in the style of `DESIGN.md`)
 
-- [ ] **Landing page:** one sentence, an example clip as the hero video, three steps "how it works", a link to the repo.
+- [x] **Landing page:** one sentence, an example clip as the hero video, three steps "how it works", a link to the repo.
 - **Gallery** (latest clips from the Blob store): only if time allows.
 - No sign-in, no chat. The website shows; Slack is where you use it.
 
@@ -182,11 +182,11 @@ What changes, so it ships videos instead of building artifacts:
 
 ### 13. README and repo
 
-- [ ] Follows the pattern of the official templates: summary, setup steps, local development, customization table (with the style skill as the main point), how it works.
-- [ ] Name what is specific to eve: a Slack session woken by a GitHub webhook through a durable subscription, the sandbox snapshot, the approval step.
-- [ ] State that no paid video model is used, and the cost per clip.
-- [ ] `AGENTS.md`. No license file while the repo is private.
-- [ ] The example clip as GIF or video at the top. None of the official templates has one, so it stands out.
+- [x] Follows the pattern of the official templates: summary, setup steps, local development, customization table (with the style skill as the main point), how it works.
+- [x] Name what is specific to eve: a Slack session woken by a GitHub webhook through a durable subscription, the sandbox snapshot, the approval step.
+- [x] State that no paid video model is used, and the cost per clip.
+- [x] `AGENTS.md`. No license file while the repo is private.
+- [x] The example clip as GIF or video at the top. None of the official templates has one, so it stands out.
 
 ## Schedule
 
@@ -211,7 +211,7 @@ The time zone of the deadline isn't on the challenge page. Plan to submit by Thu
 1. **Launch channel:** which Slack channel do approved clips go to?
 2. **Format:** 16:9 (1920×1080) only for the submission. Suggested: yes.
 3. **Who may subscribe:** keep the allow-list. Without `onSubscribe`, any session can subscribe to any repo where the app is installed, private ones included (`channels/github/index.mdx:149`).
-4. **Model:** `agent/agent.ts` still says `openai/gpt-6-luna-fast`. Suggested: a Claude model with vision through the AI Gateway, because the self-check needs to see the stills.
+4. **Model:** done, `anthropic/claude-sonnet-5.5`. Was: a Claude model with vision through the AI Gateway, because the self-check needs to see the stills.
 5. **Demo repo:** which of our own repos does the demo PR live in?
 6. **Submission:** the challenge requires a public repository and the repo stays private for now. What gets submitted on Dec 11?
 
