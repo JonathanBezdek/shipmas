@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The film engine runs in the sandbox's Chromium, not in this app.
+    "agent/sandbox/workspace/**",
   ]),
 ]);
 

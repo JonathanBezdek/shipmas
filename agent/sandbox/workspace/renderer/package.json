@@ -1,0 +1,9 @@
+{
+  "name": "shipmas-renderer",
+  "private": true,
+  "type": "module",
+  "description": "Clip script to MP4 and stills in headless Chromium. Runs inside the sandbox.",
+  "dependencies": {
+    "playwright": "1.65.2"
+  }
+}

@@ -3,9 +3,30 @@ import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 
+const description = "Merge a pull request, get a launch clip in Slack.";
+
 export const metadata: Metadata = {
-  title: "shipclip",
-  description: "Merge a pull request, get a launch clip in Slack.",
+  metadataBase: new URL("https://shipmas.dev"),
+  title: "shipmas",
+  description,
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+  manifest: "/site.webmanifest",
+  openGraph: {
+    title: "shipmas",
+    description,
+    url: "https://shipmas.dev",
+    images: [{ url: "/shipmas-og-1200x630.png", width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/shipmas-og-1200x630.png"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

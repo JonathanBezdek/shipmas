@@ -2,3 +2,5 @@
 node_modules
 package-lock.json
 next-env.d.ts
+# The film engine keeps the formatting of its upstream copy, so the two stay easy to diff.
+agent/sandbox/workspace/renderer
