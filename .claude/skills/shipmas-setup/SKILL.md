@@ -40,39 +40,26 @@ The code uses the connector UID `github/shipmas`, so the connector's name must b
 
 The code uses `slack/shipmas`, so the connector's name must be `shipmas`.
 
-Connect's Slack connector is a **managed Slack app**: Vercel creates the app inside the workspace the person's browser is signed in to, and that app is not distributed. It can only ever be installed in that one workspace. If it lands in the wrong one, Slack later refuses any other workspace with `invalid_team_for_non_distributed_app`, and the person can't change that (the app isn't theirs on api.slack.com, so its Distribute page is a 404). The only fix is to delete the connector and create it again. So get the workspace right first.
+Connect creates a Slack app inside the workspace the browser is signed in to, and that app can't be installed anywhere else. Get the workspace right first; if it's wrong, the only fix is to delete the connector and create it again.
 
-1. **Find the right workspace.** Ask the person to open the workspace with their launch channel in the browser and send the URL: the `T…` in `app.slack.com/client/T…` is its ID. People often have two workspaces with the same name (here both were called "Secani": `secani.slack.com` and `secanispace.slack.com`), so compare IDs, never names.
-2. **Person: sign the browser in to that workspace only.** Sign out of the other workspaces at `<domain>.slack.com` first, or use a browser profile with only the right one. Slack picks the signed-in workspace; its workspace switcher on the OAuth page is easy to miss.
-3. **Person: create the connector in the dashboard.** Vercel → Connect → Create Connector → Slack, with these settings:
-   - Name `shipmas`
-   - Project `shipmas`
-   - Triggers on, path `/eve/v1/slack`
+1. **Person:** open the workspace with the launch channel in the browser and sign out of any other workspace. Note the `T…` in `app.slack.com/client/T…`: that's the workspace ID. Two workspaces can share a name, so compare IDs.
+2. **Person:** Vercel → Connect → Create Connector → Slack. Name `shipmas`, project `shipmas`, triggers on with path `/eve/v1/slack`. Click Allow in Slack. (The CLI, `vercel connect create slack --name shipmas --triggers --trigger-path /eve/v1/slack`, also works where it can open a browser.)
+3. **Check:** `GET https://api.vercel.com/v1/connect/connectors/<scl_id>` shows `data.slackTeam.id` equal to that `T…`, and `triggers.enabled: true`.
+4. **Person:** create the launch channel (for example `#launches`) and run `/invite @shipmas` there and in every channel where they'll mention it. The bot can't join or create channels.
+5. Set `SHIPMAS_LAUNCH_CHANNEL` (the channel ID, `C…`, from the channel's "About" panel or `conversations.list`) and `SHIPMAS_LAUNCH_CHANNEL_NAME` (`#launches`) for Production and Preview, then redeploy.
 
-   Then click Allow in Slack and check the top right shows the right workspace. The CLI (`vercel connect create slack --name shipmas --triggers --trigger-path /eve/v1/slack`) only works where it can open a browser and keep polling. In a headless or cloud session it fails with `spawn xdg-open ENOENT` or "Setup request expired", so send the person to the dashboard instead.
+Without `SHIPMAS_LAUNCH_CHANNEL`, approving a clip answers "would post … to #launches" and posts nothing. That's the safe default while testing.
 
-4. **Check the workspace before anything else:** `GET https://api.vercel.com/v1/connect/connectors/<scl_id>?teamId=<team>` must show `data.slackTeam.id` and `defaultInstallationId` equal to the `T…` from step 1. Also check `triggers.enabled: true`, and that `GET …/connectors/<scl_id>/projects` lists the project in production, preview and development. `vercel connect list --all-projects` gives the `scl_` ID.
-5. **Person: invite the bot.** Create the launch channel (for example `#launches`) and run `/invite @shipmas` in it, and in every channel where they'll mention it. The bot has no `channels:join` and can't create channels, so you can't do this for them. In Slack's "Add apps" search the app only shows up in the workspace it was created in.
-6. **Find the channel's ID** (it starts with `C`): `conversations.list?types=public_channel` with the bot token (see below), or the channel's "About" panel in Slack.
-7. **Set the channel on the project**, for Production and Preview: `SHIPMAS_LAUNCH_CHANNEL` (the ID) and `SHIPMAS_LAUNCH_CHANNEL_NAME` (for example `#launches`). Then redeploy production so they take effect (`vercel redeploy <production-domain> --target production`).
-
-Without `SHIPMAS_LAUNCH_CHANNEL`, approving a clip answers "would post … to #launches" and posts nothing. That is the safe default while testing.
-
-Only one workspace per connector is the normal case. If a connector does have several installations, `SHIPMAS_SLACK_WORKSPACE` (the `T…` ID) picks one; without it Connect uses `defaultInstallationId`.
-
-**Getting the bot token for checks.** `vercel connect token slack/shipmas --subject app` answers "Token subject is not accessible to this requester": app tokens are only issued to the project. Pull `.env.local` (`vercel env pull`), then run a small script from the repo root with `node --env-file=.env.local`:
+**Bot token for checks:** app tokens are only issued to the project, not to `vercel connect token`. After `vercel env pull .env.local`, run with `node --env-file=.env.local`:
 
 ```js
 import { connectSlackCredentials } from "@vercel/connect/eve";
 const c = connectSlackCredentials("slack/shipmas");
 const token =
   typeof c.botToken === "function" ? await c.botToken() : await c.botToken;
-// call https://slack.com/api/auth.test and conversations.list with `authorization: Bearer ${token}`
 ```
 
-**Check:** `auth.test` answers `ok: true` with `team_id` equal to the workspace from step 1, and the launch channel appears in `conversations.list` with `is_member: true`.
-
-**Don't touch other Slack connectors.** A Vercel team can have Slack connectors for other apps (here `slack/secani`). When cleaning up a wrong `slack/shipmas`, delete only that one: `vercel connect delete <scl_id> --disconnect-all`, after the person agrees.
+**Check:** `auth.test` with it answers `ok: true` with the right `team_id`, and the launch channel shows `is_member: true` in `conversations.list`.
 
 ## 4. Where events go
 
@@ -103,15 +90,12 @@ From the terminal instead of Slack: `npx eve` against the deployment, or `POST /
 
 ## When something doesn't answer
 
-| Symptom                                                                        | Likely cause                                                                                        | Fix                                                                                                                                                                                     |
-| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| shipmas doesn't appear in Slack's "Add apps"                                   | The managed app was created in another workspace, often one with the same name                      | Compare `data.slackTeam.id` on the connector with the `T…` in the person's Slack URL. If they differ, delete and recreate the connector while signed in to the right workspace (step 3) |
-| `invalid_team_for_non_distributed_app`                                         | Installing the managed app into a second workspace                                                  | Same: recreate the connector in the right workspace. It can't be distributed                                                                                                            |
-| Slack's OAuth page asks to sign in to the wrong workspace                      | The browser is signed in to the other workspace                                                     | Sign out of it, or use a browser profile with only the right workspace                                                                                                                  |
-| `vercel connect create slack` fails with `xdg-open` or "Setup request expired" | No browser in this session                                                                          | Have the person create the connector in the dashboard                                                                                                                                   |
-| Mentioning @shipmas does nothing                                               | The Slack trigger points at a deployment without the Slack channel, or the bot isn't in the channel | Check the connector's trigger destination and `/invite @shipmas`                                                                                                                        |
-| "GitHub 404 … The repo may be private"                                         | The App isn't installed on that repo, or the owner isn't in `SHIPMAS_ALLOWED_OWNERS`                | Install the App there; set the env var; redeploy                                                                                                                                        |
-| `eve__subscribe` rejects the subscription                                      | The App lacks the `pull_request` event, or the installation hasn't accepted new permissions         | Tick the event; accept the permissions on the installation page                                                                                                                         |
-| The clip never arrives after a merge                                           | The PR was merged before the subscription, or the trigger goes to another deployment                | Ask again: an already merged PR renders immediately                                                                                                                                     |
-| "would post … to #launches"                                                    | `SHIPMAS_LAUNCH_CHANNEL` isn't set                                                                  | Set it and redeploy                                                                                                                                                                     |
-| Deploy fails in `prepare`                                                      | ffmpeg or Chromium didn't install in the sandbox                                                    | Read the build log; the snapshot builds on every deploy                                                                                                                                 |
+| Symptom                                                                        | Likely cause                                                                                        | Fix                                                                                      |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| shipmas isn't in Slack's "Add apps", or `invalid_team_for_non_distributed_app` | The Slack app was created in another workspace                                                      | Delete the connector and create it again while signed in to the right workspace (step 3) |
+| Mentioning @shipmas does nothing                                               | The Slack trigger points at a deployment without the Slack channel, or the bot isn't in the channel | Check the connector's trigger destination and `/invite @shipmas`                         |
+| "GitHub 404 … The repo may be private"                                         | The App isn't installed on that repo, or the owner isn't in `SHIPMAS_ALLOWED_OWNERS`                | Install the App there; set the env var; redeploy                                         |
+| `eve__subscribe` rejects the subscription                                      | The App lacks the `pull_request` event, or the installation hasn't accepted new permissions         | Tick the event; accept the permissions on the installation page                          |
+| The clip never arrives after a merge                                           | The PR was merged before the subscription, or the trigger goes to another deployment                | Ask again: an already merged PR renders immediately                                      |
+| "would post … to #launches"                                                    | `SHIPMAS_LAUNCH_CHANNEL` isn't set                                                                  | Set it and redeploy                                                                      |
+| Deploy fails in `prepare`                                                      | ffmpeg or Chromium didn't install in the sandbox                                                    | Read the build log; the snapshot builds on every deploy                                  |
