@@ -40,7 +40,7 @@ Done by the build session on Dec 9: the code, agent, docs and env var names say 
 Left for you:
 
 - **Make shipmas.dev show the new site.** The domain serves the production deployment, which is still the plan-only commit on `main`. Merge `claude/project-thread-r07fnd` into `main` (or ask the build session to open a PR). Until then shipmas.dev shows the old page, titled "shipclip".
-- **Rename the GitHub repo** `JonathanBezdek/shipclip` → `shipmas` (GitHub → repo → Settings → General → Repository name), if you want it. GitHub redirects the old URL. The code already links to `JonathanBezdek/shipmas`. After renaming, check that the Vercel project's Git connection (Settings → Git) still shows the repo.
+- ~~Rename the GitHub repo~~ Done by Jonathan on Dec 9: `JonathanBezdek/shipmas`, still private.
 - **Rename the Blob store** `shipclip-clips` → `shipmas-clips` (Vercel → Storage → the store → Settings), optional. Neither the API nor the CLI can rename a store; clip URLs don't change, because they use the store ID.
 - **Name the connectors `shipmas`**, not `shipclip`, in steps 2 and 3.
 
