@@ -70,7 +70,7 @@ Check each still. A still that fails one line gets fixed before the video render
 - Every typed line is finished and every number has landed (the still is taken just before the cut).
 - Text is readable at phone size: nothing tiny, nothing crowded into a corner.
 - Colour appears only as a state (open, merged, passing); the one thing to look at is the brightest.
-- The last scene is the end card: the repo name and `owner/repo#number`, alone. No logo for now.
+- The last scene is the end card: the repo name and `owner/repo#number`, alone. `logo: "shipmas"` replaces the word only in clips about shipmas itself; never put the shipmas logo on another repo's clip.
 
 ## Fixing a clip
 

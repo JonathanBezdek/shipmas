@@ -20,8 +20,25 @@ export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-24 px-6 py-24">
       <section className="flex flex-col gap-10">
-        <div className="flex flex-col gap-4">
-          <p className="font-mono text-sm text-muted">shipmas</p>
+        <div className="flex flex-col gap-8">
+          <div>
+            {/* eslint-disable-next-line @next/next/no-img-element -- static SVG logo */}
+            <img
+              src="/brand/shipmas-lockup-light.svg"
+              alt="shipmas"
+              width={160}
+              height={31}
+              className="h-8 w-auto dark:hidden"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element -- static SVG logo */}
+            <img
+              src="/brand/shipmas-lockup-dark.svg"
+              alt="shipmas"
+              width={160}
+              height={31}
+              className="hidden h-8 w-auto dark:block"
+            />
+          </div>
           <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
             Merge a pull request, get a launch clip in Slack.
           </h1>

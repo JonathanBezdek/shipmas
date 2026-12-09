@@ -24,6 +24,15 @@ Tokens live in `src/app/globals.css` and switch with the system's light or dark 
 
 Neutral first. The accent marks one thing at a time; never a background fill for large areas, never gradients.
 
+## Logo
+
+The kit lives in `public/brand/` (lockups), `public/` (favicons, app icons, `site.webmanifest`, the Open Graph image) and `agent/sandbox/workspace/renderer/logos/` (the end card). Mark: a pixel gift with a red bow. Wordmark: SHIPMAS in Geist Pixel Square, slanted, with a motion trail.
+
+- `dark` variants go on dark backgrounds, `light` on light ones. On a coloured background use the mono white or black art.
+- Keep the lockup's two parts at their ratio, and clear space of at least one bow width (3 cells) around it.
+- Bow red `#FF4D5E` belongs to the logo. Don't recolour the bow, outline the logo or set it on a busy image.
+- Clips about other repos never carry the shipmas logo; their end card is the repo.
+
 ## Rules
 
 - Say one thing per screen or scene. Cut copy before shrinking type.

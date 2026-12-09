@@ -145,11 +145,17 @@ export const commandScene = z.object({
   x: z.number().optional(),
 });
 
-/** The end card: the repo in type and the PR in mono under it. No logo for now. */
+/** The end card: the repo in type and the PR in mono under it, or a logo in place of the word. */
 export const endScene = z.object({
   kind: z.literal("end"),
   ...base,
   word: z.string().min(1).max(32).describe("Usually the repo name"),
+  logo: z
+    .enum(["shipmas"])
+    .optional()
+    .describe(
+      "Show this logo in place of the word. Only for clips about shipmas itself; never for other repos.",
+    ),
   url: z.string().min(1).max(60).optional().describe("Usually owner/repo#123"),
 });
 

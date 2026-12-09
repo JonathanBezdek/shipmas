@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/brand/shipmas-lockup-dark.svg">
+  <img alt="shipmas" src="public/brand/shipmas-lockup-light.svg" height="48">
+</picture>
+
 # shipmas
 
 Merge a pull request, get a launch clip in Slack.

@@ -2,7 +2,7 @@
 // render needs no network. Internal step only; shipmas ships the MP4 and stills, not this page.
 //
 //   node build.mjs <clip.json> [--out clip.html] [--skin reference|light]
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,6 +15,16 @@ const arg = (k, d) => {
 const font = (file, family) => {
   const data = readFileSync(join(here, 'fonts', file)).toString('base64');
   return `@font-face{font-family:"${family}";src:url(data:font/woff2;base64,${data}) format("woff2");font-weight:100 900;font-style:normal;font-display:block}`;
+};
+
+// Logos the end card can show (`end.logo`): logos/<name>-dark.svg for dark skins, -light.svg for light ones.
+export const logos = () => {
+  const out = {};
+  for (const f of readdirSync(join(here, 'logos'))) {
+    const m = f.match(/^(.+)-(dark|light)\.svg$/);
+    if (m) (out[m[1]] ||= {})[m[2]] = readFileSync(join(here, 'logos', f), 'utf8');
+  }
+  return out;
 };
 
 export const skins = () => JSON.parse(readFileSync(join(here, 'skins.json'), 'utf8'));
@@ -30,7 +40,7 @@ export function buildPage(script, { skin } = {}) {
 html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
 #stage{position:absolute;left:0;top:0}</style></head><body>
 <div id="stage"></div>
-<script>window.FILM_SKINS=${json(skins())};</script>
+<script>window.FILM_SKINS=${json(skins())};window.FILM_LOGOS=${json(logos())};</script>
 <script>${engine}</script>
 <script>
 {

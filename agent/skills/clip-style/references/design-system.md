@@ -48,7 +48,7 @@ colours.
 - `command`: `text`, optional `typeAt`, `cps` (14), `size`.
 - `pipeline`: `steps` (2 to 6 labels), `items` of `{label, chip, at, dur}`.
 - `split`: `title`, `child` (a `pr`, `terminal`, `command` or `pipeline` without `at`/`dur`).
-- `end`: `word` (the repo), `url` (`owner/repo#number`).
+- `end`: `word` (the repo), `url` (`owner/repo#number`), optional `logo` (`shipmas`, only for clips about shipmas itself; the lockup is 120 px tall and picks its dark or light version from the skin).
 - Every scene: `at`, `dur`, optional `caption` (string or `[{at, text}]`).
 
 ## Timing that reads

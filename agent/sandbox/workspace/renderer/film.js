@@ -10,6 +10,13 @@
 (() => {
   // The looks live in skins.json; build.mjs puts them on window.FILM_SKINS before this file runs.
   const SKINS = window.FILM_SKINS || {};
+  // A skin is dark when its background is (luminance below one half); picks the logo variant.
+  const isDark = (hex = '#000') => {
+    const h = hex.replace('#', '');
+    const f = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(f.slice(i, i + 2), 16) / 255);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.5;
+  };
 
   const CSS = `
 .film{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -447,12 +454,14 @@
     };
   };
 
-  // End card: a word (the repo) in type and a mono line under it (the PR). No logo for now.
+  // End card: a word (the repo) in type and a mono line under it (the PR), or a logo from logos/ in place of the word.
   KINDS.end = (s, el, ctx) => {
     const box = div('end');
-    const mark = ctx.brand[ctx.skinName] || `<div class="mark-word">${esc(s.word || '')}</div>`;
+    const logo = s.logo && (window.FILM_LOGOS || {})[s.logo];
+    const variant = isDark(SKINS[ctx.skinName]?.bg) ? 'dark' : 'light';
+    const mark = ctx.brand[ctx.skinName] || (logo && (logo[variant] || logo.dark || logo.light)) || `<div class="mark-word">${esc(s.word || '')}</div>`;
     box.innerHTML = `<div class="em">${mark}</div>`;
-    if (s.url) box.firstChild.insertAdjacentHTML('beforeend', `<div class="mono" style="text-align:center;margin-top:36px;font-size:24px;letter-spacing:.3em;color:var(--ink2)">${esc(s.url)}</div>`);
+    if (s.url) box.firstChild.insertAdjacentHTML('beforeend', `<div class="mono" style="text-align:center;margin-top:${logo ? 48 : 36}px;font-size:24px;letter-spacing:.3em;color:var(--ink2)">${esc(s.url)}</div>`);
     el.append(box);
     const em = box.firstChild;
     return (local) => {
