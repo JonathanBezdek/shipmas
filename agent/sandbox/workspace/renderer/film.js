@@ -307,12 +307,16 @@
 
   // A code-review card that goes from open to merged.
   KINDS.pr = (s, el) => {
+    // Only what the script gives is drawn: no default reviewer, commit or commit count.
     const card = div('pr');
-    card.innerHTML = `<div class="prh"><span class="st"></span><div class="prt"><b>${esc(s.title)}</b><span class="nm">#${esc(s.number)}</span><div><u>${esc(s.author)}</u> <span class="vb">wants to merge</span> 1 commit into <span class="chip">${esc(s.base || 'main')}</span> from <span class="chip">${esc(s.head)}</span></div></div></div>
-<div class="pb op"><div class="box"><div class="ok"><span class="c">${icon('check')}</span><div><b>Changes approved</b><div class="sub2">1 approving review by reviewers with write access.</div></div></div></div>
-<div class="box"><div class="ok"><span class="c">${icon('check')}</span><div><b>All checks have passed</b><div class="sub2">${(s.checks || []).length} successful checks</div></div></div>${(s.checks || []).map((k) => `<div class="sub2" style="padding-left:74px">✓ ${esc(k)}</div>`).join('')}</div></div>
-<div class="pb mg"><div class="ok"><span class="c">${icon('check')}</span><div><b>${esc(s.reviewer || 'sam')}</b> approved these changes <u>now</u></div></div>
-<div class="ok"><span class="c p">${icon('merge')}</span><div><b>${esc(s.author)}</b> merged commit <b class="mono">${esc(s.commit || 'cbff742')}</b> into <span class="chip">${esc(s.base || 'main')}</span> <u>now</u><div class="sub2">${(s.checks || []).length} checks passed</div></div></div>
+    const n = s.commits ? `${esc(s.commits)} commit${s.commits === 1 ? '' : 's'} ` : '';
+    const checks = s.checks || [];
+    const review = s.reviewer ? `<div class="box"><div class="ok"><span class="c">${icon('check')}</span><div><b>Changes approved</b><div class="sub2">Approved by ${esc(s.reviewer)}</div></div></div></div>` : '';
+    const checkBox = checks.length ? `<div class="box"><div class="ok"><span class="c">${icon('check')}</span><div><b>All checks have passed</b><div class="sub2">${checks.length} successful check${checks.length === 1 ? '' : 's'}</div></div></div>${checks.map((k) => `<div class="sub2" style="padding-left:74px">✓ ${esc(k)}</div>`).join('')}</div>` : '';
+    card.innerHTML = `<div class="prh"><span class="st"></span><div class="prt"><b>${esc(s.title)}</b><span class="nm">#${esc(s.number)}</span><div><u>${esc(s.author)}</u> <span class="vb">wants to merge</span> ${n}into <span class="chip">${esc(s.base || 'main')}</span> from <span class="chip">${esc(s.head)}</span></div></div></div>
+<div class="pb op">${review}${checkBox}</div>
+<div class="pb mg">${s.reviewer ? `<div class="ok"><span class="c">${icon('check')}</span><div><b>${esc(s.reviewer)}</b> approved these changes</div></div>` : ''}
+<div class="ok"><span class="c p">${icon('merge')}</span><div><b>${esc(s.mergedBy || s.author)}</b> merged ${s.commit ? `commit <b class="mono">${esc(String(s.commit).slice(0, 7))}</b> ` : ''}into <span class="chip">${esc(s.base || 'main')}</span>${checks.length ? `<div class="sub2">${checks.length} check${checks.length === 1 ? '' : 's'} passed</div>` : ''}</div></div>
 <div class="box" style="border-color:var(--merged)"><b>Pull request successfully merged and closed</b><div class="sub2">The <span class="chip">${esc(s.head)}</span> branch can be safely deleted.</div></div></div>`;
     el.append(card);
     const st = card.querySelector('.st'), vb = card.querySelector('.vb');

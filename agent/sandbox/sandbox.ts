@@ -18,11 +18,15 @@ export const environment = VercelSandbox.environment({
     for (const command of steps) {
       const result = await sandbox.run({ command });
       if (result.exitCode !== 0) {
-        throw new Error(`Sandbox setup failed: ${command}\n${result.stderr || result.stdout}`);
+        throw new Error(
+          `Sandbox setup failed: ${command}\n${result.stderr || result.stdout}`,
+        );
       }
     }
   },
 });
 
 // Rendering is CPU bound: one Chromium tab plus x264. More vCPUs shorten every clip.
-export default defineSandbox(() => environment.open({ resources: { vcpus: 4 } }));
+export default defineSandbox(() =>
+  environment.open({ resources: { vcpus: 4 } }),
+);
