@@ -24,17 +24,13 @@ A test session on the preview deployment rendered a clip of `sindresorhus/slugif
 
 Unblocks: `eve__subscribe` on the deployed agent, the merge wake-up, and reading private PRs in our own repos.
 
-## 3. ~~Create the Slack connector~~ Done Dec 9 (`slack/shipmas`, `files:write` included). Left: create `#launches` and `/invite @shipmas` there
+## 3. Slack: install shipmas in the right workspace
 
-**GitHub App:** installed on all repos of `JonathanBezdek` (Dec 9).
+The connector `slack/shipmas` exists, but it was installed in the workspace "Secani" with ID `T0BFWC4G22C`. The workspace you use (with `#launches`) is `T0C6FPW04A2`. That's why shipmas didn't show up in "Add apps". One test DM from the bot also landed in `T0BFWC4G22C`; you can ignore or delete it.
 
-1. Vercel dashboard → `shipmas` → **Connect** → **Slack** → connector named `shipmas`.
-2. In the Slack app: add the bot scope `files:write` (also `chat:write`, `app_mentions:read`, `channels:history` if the connector didn't add them) and reinstall the app to the workspace.
-3. Invite the bot to the channel you'll talk to it in, and to the launch channel.
-4. Set these env vars on the Vercel project (Production and Preview):
-   - `SHIPMAS_LAUNCH_CHANNEL` = the launch channel's ID (starts with `C`, from the channel's "About" panel).
-   - `SHIPMAS_LAUNCH_CHANNEL_NAME` = its name, for example `#launches` (only used in messages).
-5. Tell the build session "the Slack connector exists". It then adds `agent/channels/slack.ts` and tests the upload, the Approve / Deny buttons and the post to the launch channel. None of that has run yet.
+1. Open https://vercel.com/jonathan-bezdeks-projects/~/connect/scl_eBNpugg7WAhgH5GavdIEg → Installations → Add installation → choose the workspace with `#launches` → Allow.
+2. In `#launches`, run `/invite @shipmas`.
+3. Tell the build session. It then sets `SHIPMAS_SLACK_WORKSPACE=T0C6FPW04A2`, `SHIPMAS_LAUNCH_CHANNEL` (the channel ID) and `SHIPMAS_LAUNCH_CHANNEL_NAME=#launches`, ships the workspace code (commit 6136e73) to production, and tests: mention → clip in the thread → Approve → post in `#launches`.
 
 ## 4a. After the rename to shipmas
 
