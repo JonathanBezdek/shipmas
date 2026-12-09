@@ -19,6 +19,10 @@ Read `references/design-system.md` the first time you load this skill in a sessi
    - the mechanism: the files, the command, the config line or the API that shows how it works,
    - the proof, if the PR has one: a number in the description, the checks that passed, the merge.
      No proof in the PR means no proof scene, never an invented one.
+     Then write down, before any scene, the **one sentence a teammate needs**: what shipped, for whom, and
+     where it shows up ("The daily recap posts one clip of yesterday's merges to #launches each morning").
+     The clip exists to land that sentence. Weigh the diff: the part with the most changed lines or the
+     most user-visible effect is the story; an optional flag, a test run or a refactor detail is not.
 2. **Choose the scenes.** The arc is hook, mechanism, proof, mark. Pick four or five scenes:
 
    | Beat      | Length   | Kinds                                      |
@@ -73,6 +77,29 @@ Keep it moving: one idea per beat, the same rules for copy and for the frame che
 - Terminal lines and commands are ones the PR adds or documents (README, package.json scripts, CLI
   flags in the diff). Output lines are the ones the PR shows; leave output out rather than guess it.
 - Shorten, never embellish: "Add retries to the upload client" can become "Uploads retry now".
+
+## Say what shipped
+
+These are the ways a clip most often fails a viewer. Check the script against them before the preview.
+
+- **The hook names the change and its effect**, not just a schedule or a slogan: "One clip of yesterday's
+  merges" beats "One clip each morning". A viewer who sees only the first scene knows what shipped.
+- **Lead with the main change.** A minor or optional part (an env var "for when…", a helper, a test)
+  never gets the only mechanism scene. If the PR is mostly docs or a guide, the clip says what the guide
+  now lets people do.
+- **Keep the qualifier.** Shortening must not make a conditional claim absolute: an optional setting stays
+  optional, "only new adoptions" stays "new", "on days with merges" isn't "every day".
+- **Words and picture agree.** A caption never contradicts its visual (no "No merges, no post" over a
+  merged PR card). Numbers keep their unit and what they count ("399 templates, 399 tests", not "399
+  templates and tests").
+- **No test results as the proof** ("verified locally", "16 PRs in 48 h") unless the number is what the
+  feature delivers. A `pr` card going to merged is proof enough.
+- **Leave room.** A pipeline or feed keeps clear of the caption: at most four rows when there's a caption.
+  The pipeline is the kind that most often breaks: keep its step names and item labels to 10 characters
+  or fewer (no paths like `slack/shipmas`), at most four steps, and no zoom. When the mechanism is a
+  sequence of tool names, a `terminal` or a `headline` with build-up words usually reads better.
+- **Recap:** every PR scene says what changed for people, not the PR's title verbatim. Show every PR you
+  picked, including ones about shipmas itself.
 
 ## Copy rules
 
