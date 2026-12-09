@@ -12,6 +12,21 @@ Status: plan only, nothing below is built yet unless checked. Reviewed on Decemb
 - **The renderer is not written from scratch.** It is the film engine from the `feature-film` skill in the `secani` repo (merged on `main`, including the risk register film), adapted to ship MP4s instead of building player pages. See pieces 4 to 6.
 - **The sandbox test moves to the first working day**; gallery, extra formats, Deploy button and most evals are cut first if time runs short.
 
+## Building without Slack
+
+The Slack connector isn't set up yet. Everything except the Slack upload can be built and tested through the eve channel (`agent/channels/eve.ts`, the terminal UI and HTTP), on a preview deployment:
+
+- **Works without Slack:** reading the PR, writing the script, rendering in the sandbox, the self-check with stills, storing the MP4 in Blob, and the approval step (the eve channel shows approvals too). The "already merged" path runs the whole flow in one turn.
+- **Subscriptions** can be tested from an eve-channel session on the deployed agent, since a session on any channel can subscribe (`channels/github/index.mdx:96`). This needs the GitHub connector, not Slack.
+- **Needs Slack:** the upload into the thread, the Approve / Deny buttons as Slack shows them, and posting to the launch channel.
+
+So the tools must not assume a Slack thread:
+
+- `publish_clip` always stores the clip in Blob and returns the URL. It uploads to Slack only when the session comes from the Slack channel (`ctx.channel.kind`).
+- `post_clip` keeps its approval. Without Slack credentials or a launch channel it returns "would post <url> to #launches" instead of failing.
+- `agent/channels/slack.ts` is added only once the connector exists, so the build doesn't depend on it.
+- The Slack upload helper is written now and tested against Slack as the last step.
+
 ## Goal
 
 In Slack you say which PR to watch. Once it's merged, shipclip renders a short launch clip in your style and posts it in the thread. After your approval it goes to `#launches`.
@@ -65,7 +80,7 @@ src/app/                     website: landing page with an example clip
 - [ ] Credentials through Connect: `connectSlackCredentials("slack/shipclip")`.
 - [ ] The Slack app needs the `files:write` scope for clip uploads; reinstall after adding it.
 - [ ] The bot must be a member of the launch channel.
-- **Blocked by:** the Slack connector, which needs a browser click in the Vercel dashboard (Connect → Slack, name `shipclip`) or `npx eve add channel/slack` on a local machine.
+- **Not set up yet.** Built last; see "Building without Slack". Blocked by the Slack connector, which needs a browser click in the Vercel dashboard (Connect → Slack, name `shipclip`) or `npx eve add channel/slack` on a local machine.
 
 ### 2. GitHub channel with subscriptions (`agent/channels/github.ts`)
 
@@ -175,11 +190,11 @@ What changes, so it ships videos instead of building artifacts:
 
 ## Schedule
 
-| Day             | Goal                                                                                                                                                                                                                                                                                                                                    |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tue, Dec 9**  | Slack and GitHub connectors. Sandbox test: ffmpeg + Chromium in `prepare`, one of the feature-film example scripts rendered and timed. Subscription round trip on our own repo, deployed, with a fixed MP4 uploaded to the thread. Then copy the film engine in and adapt it (fonts, logo, skins, no player), and write the zod schema. |
-| **Wed, Dec 10** | `render_clip` with stills and self-check, the style skill, `publish_clip`, approval and `post_clip`. Landing page with the example clip, README. A first full demo recording in the evening as a backup.                                                                                                                                |
-| **Thu, Dec 11** | Final demo video (real PR → clip → approve), post on X with @eve and the challenge. One eval if time allows.                                                                                                                                                                                                                            |
+| Day             | Goal                                                                                                                                                                                                                                                                                                             |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tue, Dec 9**  | GitHub connector. Sandbox test: ffmpeg + Chromium in `prepare`, one of the feature-film example scripts rendered and timed. Subscription round trip on our own repo, deployed, from an eve-channel session. Then copy the film engine in and adapt it (fonts, logo, skins, no player), and write the zod schema. |
+| **Wed, Dec 10** | `render_clip` with stills and self-check, the style skill, `publish_clip`, approval and `post_clip`, all tested through the eve channel. Slack channel and upload as soon as the connector exists. Landing page with the example clip, README. A first full demo recording in the evening as a backup.           |
+| **Thu, Dec 11** | Final demo video (real PR → clip → approve), post on X with @eve and the challenge. One eval if time allows.                                                                                                                                                                                                     |
 
 The time zone of the deadline isn't on the challenge page. Plan to submit by Thursday midday.
 
