@@ -42,3 +42,6 @@ next-env.d.ts
 
 # eve
 .eve
+
+# renderer dependencies (installed in the sandbox by prepare)
+agent/sandbox/workspace/renderer/node_modules

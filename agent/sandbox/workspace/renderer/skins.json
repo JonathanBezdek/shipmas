@@ -1,0 +1,20 @@
+{
+  "reference": {
+    "bg": "#000", "ink": "#ededed", "ink2": "#a1a1a1", "ink3": "#6b6b6b", "line": "#2e2e2e", "rowHi": "#151515",
+    "win": "#1a1d21", "winLine": "#35373b", "winInk": "#d1d2d3", "winInk2": "#9a9b9d", "winHead": "#fff",
+    "chatFont": "Geist, system-ui, sans-serif", "code": "#e8912d", "codeBg": "#222529", "codeLine": "#3a3d41",
+    "send": "#007a5a", "sendInk": "#fff", "badge": "#35373b", "live": "#3fb950", "work": "#0090ff", "ready": "#3fb950",
+    "held": "#a1a1a1", "done": "#a1a1a1", "accent": "#fff", "prBg": "#0d1117", "prLine": "#30363d", "prInk": "#e6edf3",
+    "prInk2": "#9198a1", "open": "#238636", "openInk": "#fff", "merged": "#8957e5", "mergedInk": "#fff", "chip": "#121d2f",
+    "chipInk": "#4493f8", "bad": "#f85149", "wire": "#444", "node": "#0a0a0a", "nodeLine": "#262626", "nodeHi": "#151515", "nodeLineHi": "#5c5c5c"
+  },
+  "light": {
+    "bg": "#ffffff", "ink": "#171717", "ink2": "#666666", "ink3": "#a1a1a1", "line": "#ebebeb", "rowHi": "#f5f5f5",
+    "win": "#fafafa", "winLine": "#ebebeb", "winInk": "#171717", "winInk2": "#666666", "winHead": "#000",
+    "chatFont": "Geist, system-ui, sans-serif", "code": "#0070f3", "codeBg": "#f2f2f2", "codeLine": "#ebebeb",
+    "send": "#0070f3", "sendInk": "#fff", "badge": "#ebebeb", "live": "#16a34a", "work": "#0070f3", "ready": "#16a34a",
+    "held": "#666666", "done": "#666666", "accent": "#0070f3", "prBg": "#ffffff", "prLine": "#ebebeb", "prInk": "#171717",
+    "prInk2": "#666666", "open": "#16a34a", "openInk": "#fff", "merged": "#0070f3", "mergedInk": "#fff", "chip": "#eef4ff",
+    "chipInk": "#0070f3", "bad": "#e5484d", "wire": "#d4d4d4", "node": "#ffffff", "nodeLine": "#ebebeb", "nodeHi": "#f5f5f5", "nodeLineHi": "#a1a1a1"
+  }
+}
