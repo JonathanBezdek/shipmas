@@ -24,7 +24,7 @@ Unblocks: `eve__subscribe` on the deployed agent, the merge wake-up, and reading
 
 ## 3. ~~Create the Slack connector~~ Done Dec 9 (`slack/shipmas`, `files:write` included). Left: create `#launches` and `/invite @shipmas` there
 
-**Still open for GitHub:** install the App on the repos to watch: https://github.com/apps/shipmas-dev/installations/new → Only select repositories → `shipmas` and the demo repo. Until then reading private PRs and merge events fail with "App authorization required".
+**GitHub App:** installed on all repos of `JonathanBezdek` (Dec 9).
 
 1. Vercel dashboard → `shipmas` → **Connect** → **Slack** → connector named `shipmas`.
 2. In the Slack app: add the bot scope `files:write` (also `chat:write`, `app_mentions:read`, `channels:history` if the connector didn't add them) and reinstall the app to the workspace.
