@@ -1,5 +1,5 @@
 ---
-description: Write the clip script for one merged pull request (8 to 15 s, 1920 x 1080), check its stills against the frame checklist, and fix it. Load it before every render_clip call.
+description: Write the clip script for one merged pull request (8 to 15 s, 1920 x 1080) or the daily recap of several (up to 30 s), check its stills against the frame checklist, and fix it. Load it before every render_clip call.
 ---
 
 # Clip style
@@ -41,6 +41,23 @@ Read `references/design-system.md` the first time you load this skill in a sessi
    again until every still passes; at most three previews.
 5. **Render** with the same `clipId` and without `preview`. Then `publish_clip`, give the person the URL,
    and ask for approval with `post_clip`.
+
+## Daily recap
+
+The morning recap shows several pull requests in one clip, with `format: "recap"` in the script: up to
+30 s and 12 scenes.
+
+- **Open** (2 to 3 s): a `headline` with the count, e.g. "Shipped yesterday" with the sub-line
+  `"{0>4} pull requests merged"`. One repo, or several: say which only if it fits in six words.
+- **One beat per pull request** (2 to 4 s each, at most five): a `headline` whose title is the change in
+  plain words, captioned with `owner/repo#number`, or a `pr` card going to merged when the PR has
+  reviewers or checks worth showing. A `terminal` or `command` only when the PR adds one. Order them
+  by what matters most to people, not by merge time.
+- **More** (optional, 2 s): if more than five merged, a `headline` such as "And 3 more fixes".
+- **End card**: the repo name when every PR is in one repo, otherwise the owner (for example
+  `jonathanbezdek`); `url` is left out or names the window ("Dec 9 to Dec 10").
+
+Keep it moving: one idea per beat, the same rules for copy and for the frame checklist as a single clip.
 
 ## Every word comes from the PR
 

@@ -8,6 +8,9 @@ import { z } from "zod";
 export const SKINS = ["reference", "light"] as const;
 export const MIN_SECONDS = 8;
 export const MAX_SECONDS = 15;
+/** A daily recap covers several pull requests, so it may run longer and hold more scenes. */
+export const RECAP_MAX_SECONDS = 30;
+export const RECAP_MAX_SCENES = 12;
 export const MAX_WORDS = 6;
 /** Each scene holds still this long after its last typed character or landed word before the cut. */
 export const HOLD_SECONDS = 0.4;
@@ -262,17 +265,32 @@ export const clipScript = z
   .object({
     title: z.string().max(120).optional().describe("For people, not drawn"),
     skin: z.enum(SKINS).default("reference"),
-    scenes: z.array(scene).min(2).max(8),
+    format: z
+      .enum(["launch", "recap"])
+      .default("launch")
+      .describe(
+        `launch: one PR, ${MIN_SECONDS} to ${MAX_SECONDS} s, up to 8 scenes. recap: the daily recap of several PRs, up to ${RECAP_MAX_SECONDS} s and ${RECAP_MAX_SCENES} scenes`,
+      ),
+    scenes: z.array(scene).min(2).max(RECAP_MAX_SCENES),
   })
   .strict()
   .superRefine((clip, ctx) => {
     const scenes = clip.scenes;
+    const recap = clip.format === "recap";
+    const max = recap ? RECAP_MAX_SECONDS : MAX_SECONDS;
     const end = Math.max(...scenes.map((s) => s.at + s.dur));
-    if (end < MIN_SECONDS || end > MAX_SECONDS) {
+    if (end < MIN_SECONDS || end > max) {
       ctx.addIssue({
         code: "custom",
         path: ["scenes"],
-        message: `The clip runs ${end.toFixed(1)} s; it must be ${MIN_SECONDS} to ${MAX_SECONDS} s`,
+        message: `The clip runs ${end.toFixed(1)} s; a ${clip.format} clip must be ${MIN_SECONDS} to ${max} s`,
+      });
+    }
+    if (!recap && scenes.length > 8) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["scenes"],
+        message: `A launch clip has at most 8 scenes; this one has ${scenes.length}`,
       });
     }
     scenes.forEach((s, i) => {
