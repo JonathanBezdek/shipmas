@@ -24,17 +24,14 @@ A test session on the preview deployment rendered a clip of `sindresorhus/slugif
 
 Unblocks: `eve__subscribe` on the deployed agent, the merge wake-up, and reading private PRs in our own repos.
 
-## 3. ~~Create the Slack connector~~ Done Dec 9 (`slack/shipmas`, `files:write` included). Left: create `#launches` and `/invite @shipmas` there
+## 3. Slack: invite the bot to #launches
 
-**GitHub App:** installed on all repos of `JonathanBezdek` (Dec 9).
+Done Dec 9: the connector `slack/shipmas` was recreated in secanispace (`T0C6FPW04A2`), the bot is `@shipmas`, triggers go to `/eve/v1/slack` on production, `SHIPMAS_LAUNCH_CHANNEL=C0CQSLMTRAR` (#launches) is set, and shipmas.dev is redeployed. The whole Slack setup, with today's pitfalls, is now in `.claude/skills/shipmas-setup/SKILL.md`.
 
-1. Vercel dashboard → `shipmas` → **Connect** → **Slack** → connector named `shipmas`.
-2. In the Slack app: add the bot scope `files:write` (also `chat:write`, `app_mentions:read`, `channels:history` if the connector didn't add them) and reinstall the app to the workspace.
-3. Invite the bot to the channel you'll talk to it in, and to the launch channel.
-4. Set these env vars on the Vercel project (Production and Preview):
-   - `SHIPMAS_LAUNCH_CHANNEL` = the launch channel's ID (starts with `C`, from the channel's "About" panel).
-   - `SHIPMAS_LAUNCH_CHANNEL_NAME` = its name, for example `#launches` (only used in messages).
-5. Tell the build session "the Slack connector exists". It then adds `agent/channels/slack.ts` and tests the upload, the Approve / Deny buttons and the post to the launch channel. None of that has run yet.
+Left for you:
+1. In #launches, run `/invite @shipmas`.
+2. Test: `@shipmas clip jonathanbezdek/shipmas#3`, then Approve in the thread.
+3. `slack/secani` (the Secani app's Slack connector) was deleted along with the old shipmas one. Recreate it if Secani needs Slack.
 
 ## 4a. After the rename to shipmas
 

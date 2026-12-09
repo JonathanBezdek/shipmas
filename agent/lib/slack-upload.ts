@@ -11,8 +11,8 @@ export type SlackTarget = {
 /** The bot token: SLACK_BOT_TOKEN when set, otherwise the Connect connector `slack/shipmas`. */
 export async function slackBotToken() {
   if (process.env.SLACK_BOT_TOKEN) return process.env.SLACK_BOT_TOKEN;
-  const { connectSlackCredentials } = await import("@vercel/connect/eve");
-  return connectSlackCredentials("slack/shipmas").botToken;
+  const { shipmasSlackCredentials } = await import("./slack-credentials");
+  return shipmasSlackCredentials().botToken;
 }
 
 export async function uploadToSlack(

@@ -31,6 +31,7 @@ No video model is used. Every frame is drawn by a small film engine in headless 
 | `SHIPMAS_ALLOWED_OWNERS`      | GitHub owners whose repos may be watched, comma-separated, lowercase. Default `jonathanbezdek`.                          |
 | `SHIPMAS_LAUNCH_CHANNEL`      | Slack channel ID that approved clips go to. Without it, approving answers "would post … to #launches" and posts nothing. |
 | `SHIPMAS_LAUNCH_CHANNEL_NAME` | The channel's name for messages, default `#launches`.                                                                    |
+| `SHIPMAS_SLACK_WORKSPACE`     | Optional. The Slack workspace ID (T…) to use when the Slack connector is installed in more than one workspace.           |
 | `GITHUB_TOKEN`                | Optional. Raises the GitHub API limit when reading public PRs.                                                           |
 
 ## Local development
