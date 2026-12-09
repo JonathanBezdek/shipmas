@@ -44,7 +44,7 @@ Connect creates a Slack app inside the workspace the browser is signed in to, an
 
 1. **Person:** open the workspace with the launch channel in the browser and sign out of any other workspace. Note the `T…` in `app.slack.com/client/T…`: that's the workspace ID. Two workspaces can share a name, so compare IDs.
 2. **Person:** Vercel → Connect → Create Connector → Slack. Name `shipmas`, project `shipmas`, triggers on with path `/eve/v1/slack`. Click Allow in Slack. (The CLI, `vercel connect create slack --name shipmas --triggers --trigger-path /eve/v1/slack`, also works where it can open a browser.)
-3. **Check:** `GET https://api.vercel.com/v1/connect/connectors/<scl_id>` shows `data.slackTeam.id` equal to that `T…`, and `triggers.enabled: true`.
+3. **Check:** `GET https://api.vercel.com/v1/connect/connectors/<scl_id>` shows `data.slackTeam.id` equal to that `T…`, and `triggerDestinations` lists the project with path `/eve/v1/slack`. Creating the connector in the dashboard can leave `triggerDestinations` empty even with triggers on; then mentions never arrive. Fix it with `vercel connect attach slack/shipmas --project shipmas --triggers --trigger-path /eve/v1/slack --yes`.
 4. **Person:** create the launch channel (for example `#launches`) and run `/invite @shipmas` there and in every channel where they'll mention it. The bot can't join or create channels.
 5. Set `SHIPMAS_LAUNCH_CHANNEL` (the channel ID, `C…`, from the channel's "About" panel or `conversations.list`) and `SHIPMAS_LAUNCH_CHANNEL_NAME` (`#launches`) for Production and Preview, then redeploy.
 
