@@ -1,0 +1,78 @@
+---
+description: Write the clip script for one merged pull request (8 to 15 s, 1920 x 1080), check its stills against the frame checklist, and fix it. Load it before every render_clip call.
+---
+
+# Clip style
+
+A clip tells people what one pull request changed in 8 to 15 seconds of silent, 16:9 motion. It uses the
+language of the launch films in `references/design-system.md`: a black (or white) canvas, Geist and Geist
+Mono, the real thing large on screen, one idea per scene, words that build, numbers that count, the repo
+at the end. A clip is a script, and the script is data: the engine draws every frame from it, so a still
+and the video always agree.
+
+Read `references/design-system.md` the first time you load this skill in a session.
+
+## Workflow
+
+1. **Read the PR** with `read_pull_request`. Find three things in what it returns:
+   - the one sentence the change earns (from the title and description, in plain words),
+   - the mechanism: the files, the command, the config line or the API that shows how it works,
+   - the proof, if the PR has one: a number in the description, the checks that passed, the merge.
+     No proof in the PR means no proof scene, never an invented one.
+2. **Choose the scenes.** The arc is hook, mechanism, proof, mark. Pick four or five scenes:
+
+   | Beat      | Length   | Kinds                                      |
+   | --------- | -------- | ------------------------------------------ |
+   | Hook      | 2 to 3 s | `headline` (words that build)              |
+   | Mechanism | 3 to 5 s | `terminal`, `command`, `pipeline`, `split` |
+   | Proof     | 2 to 4 s | `pr` (the card going from open to merged)  |
+   | Mark      | 2 to 3 s | `end` (the repo name, `owner/repo#number`) |
+
+   A PR without a command to show skips the terminal; a config change can be a `command` with the line
+   that changed. Use `split` (title left, a smaller `pr`, `terminal`, `command` or `pipeline` right) only
+   when the whole clip is in that shape.
+
+3. **Write the script** (the `render_clip` input). Times are seconds from the start of the clip for each
+   scene's `at`; times inside a scene (title entries, terminal lines, `mergeAt`, `typeAt`) count from the
+   scene's start. Scenes follow each other without gaps or overlap. The skin is `reference` (black) unless
+   the person asked for `light`.
+4. **Look before rendering.** Call `render_clip` with `preview: true`. It returns one still per scene, half
+   a second before its cut. Check every still against the frame checklist below. Fix the script and preview
+   again until every still passes; at most three previews.
+5. **Render** with the same `clipId` and without `preview`. Then `publish_clip`, give the person the URL,
+   and ask for approval with `post_clip`.
+
+## Every word comes from the PR
+
+- Every word, name and number on screen comes from the PR's title, description, diff, checks or merge
+  data. Nothing is invented: no reviewer who didn't approve, no metric that isn't in the PR, no customer.
+- In a `pr` scene use the real title, number, author, head and base branch. Add `reviewer` only from
+  `approvedBy`, `checks` only from `passingChecks`, `commit` only from `mergeCommit`, `commits` from
+  `commits`, `mergedBy` from `mergedBy`.
+- Terminal lines and commands are ones the PR adds or documents (README, package.json scripts, CLI
+  flags in the diff). Output lines are the ones the PR shows; leave output out rather than guess it.
+- Shorten, never embellish: "Add retries to the upload client" can become "Uploads retry now".
+
+## Copy rules
+
+- A title or caption has at most six words, sentence case, no full stop.
+- Say what happens, in plain words. No hype words (seamless, powerful, effortless, supercharge, unleash,
+  blazing, next-generation, world-class), no exclamation marks, no questions, no emoji.
+- One idea per scene. Cut copy before you add a scene.
+- Numbers that the PR states can count up in a headline sub-line: `"{0>40} % smaller bundle"` counts to 40.
+
+## Frame checklist
+
+Check each still. A still that fails one line gets fixed before the video render.
+
+- One idea on screen; the title or caption is at most six words.
+- Nothing is cut off at an edge, overlaps, or wraps onto a second line by accident.
+- Every typed line is finished and every number has landed (the still is taken just before the cut).
+- Text is readable at phone size: nothing tiny, nothing crowded into a corner.
+- Colour appears only as a state (open, merged, passing); the one thing to look at is the brightest.
+- The last scene is the end card: the repo name and `owner/repo#number`, alone. No logo for now.
+
+## Fixing a clip
+
+When the person denies the post or asks for a change, ask what to change if they didn't say, edit the
+script, preview again, render with the same `clipId`, publish, and ask for approval again.
