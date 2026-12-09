@@ -13,7 +13,7 @@ Merge a pull request, get a launch clip in Slack.
 
 You tell shipmas in Slack which pull request to watch. When it merges, an [eve](https://eve.dev) agent reads the PR, writes a 8 to 15 second clip script from its title, description and diff, renders it to MP4 in a Vercel Sandbox, looks at stills of its own render, and posts the clip in your thread. After you approve, it goes to your launch channel.
 
-Every morning at 8:00 it also posts a **daily recap**: one clip of everything merged since the last one, with the list of PRs, straight to the launch channel.
+Every morning at 8:00 it also posts a **daily recap**: one clip of everything merged since the last one, with the list of PRs, straight to the launch channel. From December 1 to 24 it opens with the Shipmas advent intro: a terminal counts down to Christmas Eve, the eve flies onto an advent calendar and today's door opens.
 
 No video model is used. Every frame is drawn by a small film engine in headless Chromium from a JSON script, so the clip only shows words and numbers that are in the PR.
 

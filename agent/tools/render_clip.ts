@@ -1,7 +1,7 @@
 import type { SandboxSession } from "eve/sandbox";
 import { defineTool, toolOutput, toolOutputPart } from "eve/tools";
 import { z } from "zod";
-import { clipScript, stillTimes } from "../lib/clip-script";
+import { adventDay, clipScript, stillTimes } from "../lib/clip-script";
 import {
   CLIP_ID,
   clipDir,
@@ -133,11 +133,26 @@ export default defineTool({
       return;
     }
 
+    // The daily recap opens with the Shipmas advent intro from December 1 to 24. It is added only to the
+    // video, so the clip's own timing, its rules and its stills stay the same.
+    const day =
+      script.format === "recap"
+        ? adventDay(new Date(), process.env.SHIPMAS_RECAP_TIMEZONE)
+        : null;
+    let videoJson = json;
+    if (day) {
+      videoJson = json.replace(/\.json$/, ".video.json");
+      await sandbox.writeTextFile({
+        path: videoJson.replace(/^\/workspace\//, ""),
+        content: JSON.stringify({ ...script, intro: { day } }, null, 2),
+      });
+    }
+
     const started = Date.now();
     let last = 0;
     const videoRun = runRender(
       sandbox,
-      `node render.mjs ${json} --out ${mp4}`,
+      `node render.mjs ${videoJson} --out ${mp4}`,
       ctx.abortSignal,
     );
     let v = await videoRun.next();
