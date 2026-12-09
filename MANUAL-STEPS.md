@@ -24,13 +24,14 @@ A test session on the preview deployment rendered a clip of `sindresorhus/slugif
 
 Unblocks: `eve__subscribe` on the deployed agent, the merge wake-up, and reading private PRs in our own repos.
 
-## 3. Slack: install shipmas in the right workspace
+## 3. Slack: invite the bot to #launches
 
-The connector `slack/shipmas` exists, but it was installed in the workspace "Secani" with ID `T0BFWC4G22C`. The workspace you use (with `#launches`) is `T0C6FPW04A2`. That's why shipmas didn't show up in "Add apps". One test DM from the bot also landed in `T0BFWC4G22C`; you can ignore or delete it.
+Done Dec 9: the connector `slack/shipmas` was recreated in secanispace (`T0C6FPW04A2`), the bot is `@shipmas`, triggers go to `/eve/v1/slack` on production, `SHIPMAS_LAUNCH_CHANNEL=C0CQSLMTRAR` (#launches) is set, and shipmas.dev is redeployed. The whole Slack setup, with today's pitfalls, is now in `.claude/skills/shipmas-setup/SKILL.md`.
 
-1. Open https://vercel.com/jonathan-bezdeks-projects/~/connect/scl_eBNpugg7WAhgH5GavdIEg → Installations → Add installation → choose the workspace with `#launches` → Allow.
-2. In `#launches`, run `/invite @shipmas`.
-3. Tell the build session. It then sets `SHIPMAS_SLACK_WORKSPACE=T0C6FPW04A2`, `SHIPMAS_LAUNCH_CHANNEL` (the channel ID) and `SHIPMAS_LAUNCH_CHANNEL_NAME=#launches`, ships the workspace code (commit 6136e73) to production, and tests: mention → clip in the thread → Approve → post in `#launches`.
+Left for you:
+1. In #launches, run `/invite @shipmas`.
+2. Test: `@shipmas clip jonathanbezdek/shipmas#3`, then Approve in the thread.
+3. `slack/secani` (the Secani app's Slack connector) was deleted along with the old shipmas one. Recreate it if Secani needs Slack.
 
 ## 4a. After the rename to shipmas
 
