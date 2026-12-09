@@ -15,7 +15,11 @@ async function appToken(): Promise<string | null> {
   try {
     const { getToken } = await import("@vercel/connect");
     return await getToken("github/shipmas", { subject: { type: "app" } });
-  } catch {
+  } catch (error) {
+    console.warn(
+      "shipmas: no GitHub App token",
+      error instanceof Error ? `${error.name}: ${error.message}` : error,
+    );
     return null;
   }
 }
@@ -81,8 +85,8 @@ async function ghOnce<T>(
     "x-github-api-version": "2022-11-28",
     "user-agent": "shipmas",
   };
-  if (process.env.GITHUB_TOKEN)
-    headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  const auth = token ?? process.env.GITHUB_TOKEN;
+  if (auth) headers.authorization = `Bearer ${auth}`;
   const res = await fetch(`https://api.github.com${path}`, {
     ...init,
     headers: { ...headers, ...init?.headers },

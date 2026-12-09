@@ -13,7 +13,7 @@ A test session on the preview deployment rendered a clip of `sindresorhus/slugif
 - Approve it from the eve terminal UI (`npx eve` against that deployment) or with the HTTP API. Without Slack it must answer "would post … to #launches" and post nothing.
 - Unblocks: checking the "would post" branch of `post_clip`. The build session was not allowed to approve its own agent's approval.
 
-## 2. Create the GitHub connector (5 minutes)
+## 2. ~~Create the GitHub connector~~ Done Dec 9 (`github/shipmas`, App `shipmas-dev`, `pull_request` event)
 
 1. Vercel dashboard → the `shipmas` project → **Connect** → **GitHub** → create a connector named exactly `shipmas` (the code uses `github/shipmas`).
 2. In the GitHub App it creates, under **Permissions & events**: give **Pull requests: Read-only** and tick the **Pull request** webhook event. Save.
@@ -22,7 +22,9 @@ A test session on the preview deployment rendered a clip of `sindresorhus/slugif
 
 Unblocks: `eve__subscribe` on the deployed agent, the merge wake-up, and reading private PRs in our own repos.
 
-## 3. Create the Slack connector (10 minutes), then tell the build session
+## 3. ~~Create the Slack connector~~ Done Dec 9 (`slack/shipmas`, `files:write` included). Left: create `#launches` and `/invite @shipmas` there
+
+**GitHub App:** installed on all repos of `JonathanBezdek` (Dec 9).
 
 1. Vercel dashboard → `shipmas` → **Connect** → **Slack** → connector named `shipmas`.
 2. In the Slack app: add the bot scope `files:write` (also `chat:write`, `app_mentions:read`, `channels:history` if the connector didn't add them) and reinstall the app to the workspace.
