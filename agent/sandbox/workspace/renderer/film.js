@@ -313,20 +313,21 @@
     const checks = s.checks || [];
     const review = s.reviewer ? `<div class="box"><div class="ok"><span class="c">${icon('check')}</span><div><b>Changes approved</b><div class="sub2">Approved by ${esc(s.reviewer)}</div></div></div></div>` : '';
     const checkBox = checks.length ? `<div class="box"><div class="ok"><span class="c">${icon('check')}</span><div><b>All checks have passed</b><div class="sub2">${checks.length} successful check${checks.length === 1 ? '' : 's'}</div></div></div>${checks.map((k) => `<div class="sub2" style="padding-left:74px">✓ ${esc(k)}</div>`).join('')}</div>` : '';
-    card.innerHTML = `<div class="prh"><span class="st"></span><div class="prt"><b>${esc(s.title)}</b><span class="nm">#${esc(s.number)}</span><div><u>${esc(s.author)}</u> <span class="vb">wants to merge</span> ${n}into <span class="chip">${esc(s.base || 'main')}</span> from <span class="chip">${esc(s.head)}</span></div></div></div>
+    card.innerHTML = `<div class="prh"><span class="st"></span><div class="prt"><b>${esc(s.title)}</b><span class="nm">#${esc(s.number)}</span><div><u class="who">${esc(s.author)}</u> <span class="vb">wants to merge</span> ${n}into <span class="chip">${esc(s.base || 'main')}</span> from <span class="chip">${esc(s.head)}</span></div></div></div>
 <div class="pb op">${review}${checkBox}</div>
 <div class="pb mg">${s.reviewer ? `<div class="ok"><span class="c">${icon('check')}</span><div><b>${esc(s.reviewer)}</b> approved these changes</div></div>` : ''}
 <div class="ok"><span class="c p">${icon('merge')}</span><div><b>${esc(s.mergedBy || s.author)}</b> merged ${s.commit ? `commit <b class="mono">${esc(String(s.commit).slice(0, 7))}</b> ` : ''}into <span class="chip">${esc(s.base || 'main')}</span>${checks.length ? `<div class="sub2">${checks.length} check${checks.length === 1 ? '' : 's'} passed</div>` : ''}</div></div>
 <div class="box" style="border-color:var(--merged)"><b>Pull request successfully merged and closed</b><div class="sub2">The <span class="chip">${esc(s.head)}</span> branch can be safely deleted.</div></div></div>`;
     el.append(card);
     const st = card.querySelector('.st'), vb = card.querySelector('.vb');
-    const op = card.querySelector('.op'), mg = card.querySelector('.mg');
+    const op = card.querySelector('.op'), mg = card.querySelector('.mg'), who = card.querySelector('.who');
     return (local) => {
       const merged = local >= (s.mergeAt ?? 1);
       st.innerHTML = merged ? `${icon('merge')} Merged` : `${icon('pr')} Open`;
       st.style.background = merged ? 'var(--merged)' : 'var(--open)';
       st.style.color = merged ? 'var(--mergedInk)' : 'var(--openInk)';
       vb.textContent = merged ? 'merged' : 'wants to merge';
+      who.textContent = merged ? s.mergedBy || s.author : s.author;
       op.style.display = merged ? 'none' : '';
       mg.style.display = merged ? '' : 'none';
     };
