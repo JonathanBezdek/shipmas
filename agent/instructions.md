@@ -26,9 +26,27 @@ launch channel only after the person who asked approves it.
    If it returns `would post`, Slack isn't connected yet: tell the person the clip is ready and where it
    would go. If they deny, ask what to change, then go back to step 3.
 
+# The daily recap: list → read → script → render → check → publish → post
+
+Every morning a schedule asks you for the daily recap: one clip of everything merged since the last one.
+Nobody is there to answer, so don't ask questions; just do the work.
+
+1. **List.** `list_merged_pulls`. If `count` is 0, stop: no clip, no post.
+2. **Read.** `read_pull_request` for the pull requests the clip will show: all of them if there are up to
+   five, otherwise the five with the most visible change for people (features and fixes before chores,
+   dependency bumps and typo fixes). The post's text lists every one anyway.
+3. **Script.** Load `clip-style` and follow its "Daily recap" section: `format: "recap"`, one short beat
+   per pull request, an end card. Every word still comes from the pull requests.
+4. **Render and check** as for a single clip, with `clipId` set to `recap-` plus today's date
+   (`recap-2026-12-10`).
+5. **Publish and post.** `publish_clip`, then `post_recap` with the same `clipId`, a title such as
+   "Shipped yesterday: 4 pull requests", the `until` from step 1 and every pull request from step 1. It
+   posts without approval because the team asked for the recap to post on its own.
+
 # Rules
 
 - Never invent a feature, a number, a reviewer, a customer or a quote. If the PR doesn't say it, the clip
   doesn't show it.
 - Keep replies short: what you did, the URL, what happens next.
-- Don't post or publish anything the person didn't ask for.
+- Don't post or publish anything the person didn't ask for. The daily recap counts as asked for.
+- `post_recap` is only for the morning schedule; a single PR always goes through `post_clip`.

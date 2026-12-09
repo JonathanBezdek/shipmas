@@ -106,3 +106,62 @@ async function ghOnce<T>(
   }
   return (await res.json()) as T;
 }
+
+type MergedPull = {
+  number: number;
+  title: string;
+  body: string | null;
+  html_url: string;
+  merged_at: string | null;
+  user: { login: string } | null;
+};
+
+/**
+ * Pull requests merged since `since` in every repo the GitHub App is installed on, limited to the allowed
+ * owners. Oldest merge first. Needs the `github/shipmas` connector.
+ */
+export async function listMergedPulls(since: Date) {
+  const token = await appToken();
+  if (!token)
+    throw new Error(
+      "No GitHub App token: the github/shipmas connector isn't set up or the App isn't installed.",
+    );
+  const repos: { full_name: string; owner: { login: string } }[] = [];
+  for (let page = 1; page <= 10; page++) {
+    const r = await ghOnce<{
+      repositories: { full_name: string; owner: { login: string } }[];
+    }>(
+      `/installation/repositories?per_page=100&page=${page}`,
+      undefined,
+      token,
+    );
+    repos.push(...r.repositories);
+    if (r.repositories.length < 100) break;
+  }
+  const watched = repos.filter((r) =>
+    ALLOWED_OWNERS.includes(r.owner.login.toLowerCase()),
+  );
+  const perRepo = await Promise.all(
+    watched.map(async (r) => {
+      // Sorted by last update: once a page's oldest update is before `since`, older pages can't hold a newer merge.
+      const pulls = await ghOnce<MergedPull[]>(
+        `/repos/${r.full_name}/pulls?state=closed&sort=updated&direction=desc&per_page=50`,
+        undefined,
+        token,
+      ).catch(() => [] as MergedPull[]);
+      return pulls
+        .filter((p) => p.merged_at && new Date(p.merged_at) >= since)
+        .map((p) => ({
+          pr: `${r.full_name.toLowerCase()}#${p.number}`,
+          repo: r.full_name.toLowerCase(),
+          number: p.number,
+          title: p.title,
+          author: p.user?.login ?? null,
+          mergedAt: p.merged_at!,
+          url: p.html_url,
+          description: (p.body ?? "").slice(0, 600),
+        }));
+    }),
+  );
+  return perRepo.flat().sort((a, b) => a.mergedAt.localeCompare(b.mergedAt));
+}

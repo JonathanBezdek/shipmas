@@ -13,6 +13,8 @@ Merge a pull request, get a launch clip in Slack.
 
 You tell shipmas in Slack which pull request to watch. When it merges, an [eve](https://eve.dev) agent reads the PR, writes a 8 to 15 second clip script from its title, description and diff, renders it to MP4 in a Vercel Sandbox, looks at stills of its own render, and posts the clip in your thread. After you approve, it goes to your launch channel.
 
+Every morning at 8:00 it also posts a **daily recap**: one clip of everything merged since the last one, with the list of PRs, straight to the launch channel.
+
 No video model is used. Every frame is drawn by a small film engine in headless Chromium from a JSON script, so the clip only shows words and numbers that are in the PR.
 
 > The repo is private for now: the film engine is adapted from a private repo. Steps that still need a person are in [MANUAL-STEPS.md](MANUAL-STEPS.md).
@@ -31,6 +33,7 @@ No video model is used. Every frame is drawn by a small film engine in headless 
 | `SHIPMAS_ALLOWED_OWNERS`      | GitHub owners whose repos may be watched, comma-separated, lowercase. Default `jonathanbezdek`.                          |
 | `SHIPMAS_LAUNCH_CHANNEL`      | Slack channel ID that approved clips go to. Without it, approving answers "would post … to #launches" and posts nothing. |
 | `SHIPMAS_LAUNCH_CHANNEL_NAME` | The channel's name for messages, default `#launches`.                                                                    |
+| `SHIPMAS_RECAP_TIMEZONE`      | Optional. Timezone of the 8:00 daily recap, read at build time. Default `Europe/Berlin`.                                 |
 | `SHIPMAS_SLACK_WORKSPACE`     | Optional. The Slack workspace ID (T…) to use when the Slack connector is installed in more than one workspace.           |
 | `GITHUB_TOKEN`                | Optional. Raises the GitHub API limit when reading public PRs.                                                           |
 
@@ -76,6 +79,16 @@ Slack: "clip acme/app#123 when it merges"
   → render_clip                script → MP4 in the sandbox (about 25 s for 15 s of film)
   → publish_clip               MP4 → Vercel Blob → uploaded into the Slack thread
   → post_clip                  approval: Approve / Deny → launch channel, once per clip
+```
+
+The daily recap is an eve schedule (`agent/schedules/daily-recap.ts`):
+
+```
+08:00 Europe/Berlin
+  → list_merged_pulls          every PR merged since the last recap, in the App's repos
+  → read_pull_request          the (up to) five that matter most
+  → render_clip (preview, then video)   format "recap", up to 30 s
+  → publish_clip → post_recap  launch channel, no approval, once per day
 ```
 
 What eve does here that would otherwise be a lot of glue:
