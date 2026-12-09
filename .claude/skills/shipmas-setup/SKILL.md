@@ -40,11 +40,12 @@ The code uses the connector UID `github/shipmas`, so the connector's name must b
 
 The code uses `slack/shipmas`.
 
-1. `vercel connect create slack --name shipmas --triggers --trigger-path /eve/v1/slack`, then install the app in the workspace when asked.
-2. Make sure the bot has `files:write`, `chat:write`, `app_mentions:read` and `channels:history` (the managed Slack app includes them). After adding a scope, reinstall the app.
-3. **Person:** create the launch channel (for example `#launches`) and run `/invite @shipmas` in it, and in every channel where they'll mention it. The bot can't create channels.
-4. Find the channel's ID (it starts with `C`): `conversations.list` with the connector's bot token, or the channel's "About" panel in Slack.
-5. Set on the project, for Production and Preview: `SHIPMAS_LAUNCH_CHANNEL` (the ID) and `SHIPMAS_LAUNCH_CHANNEL_NAME` (for example `#launches`). Redeploy.
+1. Check which workspace the person actually uses (the `T…` ID in `app.slack.com/client/T…` in their browser); people often have two with the same name. If the connector ends up installed in more than one, set `SHIPMAS_SLACK_WORKSPACE` to that ID.
+2. `vercel connect create slack --name shipmas --triggers --trigger-path /eve/v1/slack`, then install the app in the workspace when asked.
+3. Make sure the bot has `files:write`, `chat:write`, `app_mentions:read` and `channels:history` (the managed Slack app includes them). After adding a scope, reinstall the app.
+4. **Person:** create the launch channel (for example `#launches`) and run `/invite @shipmas` in it, and in every channel where they'll mention it. The bot can't create channels.
+5. Find the channel's ID (it starts with `C`): `conversations.list` with the connector's bot token, or the channel's "About" panel in Slack.
+6. Set on the project, for Production and Preview: `SHIPMAS_LAUNCH_CHANNEL` (the ID) and `SHIPMAS_LAUNCH_CHANNEL_NAME` (for example `#launches`). Redeploy.
 
 Without `SHIPMAS_LAUNCH_CHANNEL`, approving a clip answers "would post … to #launches" and posts nothing. That is the safe default while testing.
 
