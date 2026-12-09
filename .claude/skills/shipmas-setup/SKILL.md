@@ -85,7 +85,7 @@ From the terminal instead of Slack: `npx eve` against the deployment, or `POST /
 
 Every morning at 8:00 (Europe/Berlin; set `SHIPMAS_RECAP_TIMEZONE` before deploying to change it) a schedule makes one clip of every PR merged since the last recap, in every repo the GitHub App is installed on and whose owner is in `SHIPMAS_ALLOWED_OWNERS`, and posts it to the launch channel with a list of the PRs. It posts without approval. If nothing merged, it posts nothing. The time is the cron in `agent/schedules/daily-recap.ts`.
 
-- Run it now instead of waiting: `vercel schedules invoke eve.daily-recap`. Its history: `vercel schedules executions list eve.daily-recap`.
+- Run it now instead of waiting: `vercel schedules invoke eve.<project>.daily-recap` (the name `vercel schedules ls` shows; here `eve.shipmas.daily-recap`). Its history: `vercel schedules executions list eve.shipmas.daily-recap`.
 - It needs `SHIPMAS_LAUNCH_CHANNEL`; without it, it renders and stops at "would post".
 - Schedules only run on production deployments.
 
