@@ -771,8 +771,16 @@
     const skin = { ...(SKINS[name] || SKINS.reference), ...(script.skins?.[name] || {}) };
     for (const [k, v] of Object.entries(skin)) stage.style.setProperty(`--${k}`, v);
     const ctx = { brand: script.brand || {}, skinName: name };
-    const scenes = script.scenes.map((spec) => {
-      const s = spec.ref ? { ...script.shared?.[spec.ref], ...spec } : spec;
+    // A scene without `dur` takes its kind's own length; a scene without `at` starts when the one before ends.
+    let prevEnd = 0;
+    const specs = script.scenes.map((spec) => {
+      const s = spec.ref ? { ...script.shared?.[spec.ref], ...spec } : { ...spec };
+      if (s.dur === undefined && KINDS[s.kind]?.duration) s.dur = KINDS[s.kind].duration(s);
+      if (s.at === undefined) s.at = prevEnd;
+      prevEnd = s.at + s.dur;
+      return s;
+    });
+    const scenes = specs.map((s) => {
       const el = div('sc');
       stage.append(el);
       const upd = KINDS[s.kind](s, el, ctx);
@@ -787,7 +795,7 @@
       };
       return { s, el, upd: (local) => { upd(local); capUpd(local); } };
     });
-    const duration = Math.max(...script.scenes.map((s) => s.at + s.dur));
+    const duration = Math.max(...specs.map((s) => s.at + s.dur));
     function render(t) {
       for (const { s, el, upd } of scenes) {
         const local = t - s.at, fi = s.fadeIn ?? 0.12, fo = s.fadeOut ?? 0.12;
@@ -805,5 +813,6 @@
     return { render, duration };
   }
 
-  window.Film = { mount, skins: Object.keys(SKINS) };
+  // `kinds` lets an add-on such as advent.js register a scene kind.
+  window.Film = { mount, skins: Object.keys(SKINS), kinds: KINDS };
 })();

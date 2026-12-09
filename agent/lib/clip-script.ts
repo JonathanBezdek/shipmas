@@ -328,3 +328,18 @@ export function stillTimes(clip: ClipScript): number[] {
     Number(Math.max(s.at, s.at + s.dur - 0.5).toFixed(2)),
   );
 }
+
+/** The advent calendar's door for a date in Berlin: 1 to 24 from December 1 to 24, otherwise null. */
+export function adventDay(
+  now: Date,
+  timeZone = "Europe/Berlin",
+): number | null {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(now);
+  const month = Number(parts.find((p) => p.type === "month")?.value);
+  const day = Number(parts.find((p) => p.type === "day")?.value);
+  return month === 12 && day >= 1 && day <= 24 ? day : null;
+}
