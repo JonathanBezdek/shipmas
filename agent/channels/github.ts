@@ -1,14 +1,9 @@
 import { connectGitHubCredentials } from "@vercel/connect/eve";
 import { githubChannel } from "eve/channels/github";
+import { ALLOWED_OWNERS as OWNERS } from "../lib/github";
 
 // Subscriptions only: shipclip never answers @-mentions on GitHub. A session on any channel (eve today,
 // Slack later) calls eve__subscribe for pull_request.closed on one PR and wakes up when it merges.
-
-/** Accounts whose repos sessions may watch. Lowercase; the GitHub App must be installed there too. */
-const OWNERS = (process.env.SHIPCLIP_ALLOWED_OWNERS ?? "jonathanbezdek")
-  .split(",")
-  .map((o) => o.trim().toLowerCase())
-  .filter(Boolean);
 
 type PullRequestPayload = {
   action?: string;

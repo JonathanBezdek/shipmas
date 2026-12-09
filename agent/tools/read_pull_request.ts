@@ -48,15 +48,25 @@ export default defineTool({
     const { owner, repo, number } = parsePullRef(pr);
     const base = `/repos/${owner}/${repo}`;
     const [p, files, reviews] = await Promise.all([
-      gh<Pull>(`${base}/pulls/${number}`),
-      gh<File[]>(`${base}/pulls/${number}/files?per_page=100`),
-      gh<Review[]>(`${base}/pulls/${number}/reviews?per_page=100`).catch(
-        () => [] as Review[],
+      gh<Pull>(`${base}/pulls/${number}`, undefined, owner),
+      gh<File[]>(
+        `${base}/pulls/${number}/files?per_page=100`,
+        undefined,
+        owner,
       ),
+      gh<Review[]>(
+        `${base}/pulls/${number}/reviews?per_page=100`,
+        undefined,
+        owner,
+      ).catch(() => [] as Review[]),
     ]);
     const headSha = p.merged ? p.merge_commit_sha : null;
     const checks = headSha
-      ? await gh<CheckRuns>(`${base}/commits/${headSha}/check-runs?per_page=50`)
+      ? await gh<CheckRuns>(
+          `${base}/commits/${headSha}/check-runs?per_page=50`,
+          undefined,
+          owner,
+        )
           .then((r) =>
             r.check_runs
               .filter((c) => c.conclusion === "success")
