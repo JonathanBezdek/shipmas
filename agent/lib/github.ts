@@ -85,8 +85,8 @@ async function ghOnce<T>(
     "x-github-api-version": "2022-11-28",
     "user-agent": "shipmas",
   };
-  if (process.env.GITHUB_TOKEN)
-    headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  const auth = token ?? process.env.GITHUB_TOKEN;
+  if (auth) headers.authorization = `Bearer ${auth}`;
   const res = await fetch(`https://api.github.com${path}`, {
     ...init,
     headers: { ...headers, ...init?.headers },
