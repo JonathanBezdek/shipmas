@@ -468,7 +468,8 @@
     const items = s.items || [];
     const X0 = s.x ?? 700, DX = s.dx ?? 170, Y0 = s.y ?? 380, DY = s.dy ?? 104;
     const wrap = div('abs');
-    wrap.style.cssText = 'left:0;top:0;width:1920px;height:1080px';
+    // `zoom` scales the whole pipeline around the stage centre, for a full-screen scene.
+    wrap.style.cssText = `left:0;top:0;width:1920px;height:1080px;transform-origin:960px 540px;transform:scale(${s.zoom || 1})`;
     wrap.innerHTML = steps.map((t, i) => `<div class="pl" style="left:${X0 + i * DX - 90}px;width:180px;text-align:center;white-space:nowrap;top:${Y0 - 80}px">${esc(t)}</div>`).join('');
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('class', 'wires');

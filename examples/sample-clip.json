@@ -1,47 +1,62 @@
 {
-  "title": "Sample clip: a merged PR in the reference look",
+  "title": "shipclip itself: from a merged PR to a clip",
   "skin": "reference",
   "scenes": [
     {
       "kind": "headline",
       "at": 0,
-      "dur": 2.6,
+      "dur": 2.8,
       "title": [
-        { "at": 0, "text": "Launch clips" },
-        { "at": 1, "text": "Launch clips from merged PRs" }
+        {
+          "at": 0,
+          "text": "Launch clips"
+        },
+        {
+          "at": 1,
+          "text": "Launch clips from merged PRs"
+        }
       ]
     },
     {
-      "kind": "pr",
-      "at": 2.6,
-      "dur": 3,
-      "title": "Render launch clips in the sandbox",
-      "number": 1,
-      "author": "shipclip",
-      "head": "render-clips",
-      "checks": ["build", "lint"],
-      "mergeAt": 1.2,
-      "caption": "Merged on main"
-    },
-    {
-      "kind": "terminal",
-      "at": 5.6,
-      "dur": 3.4,
-      "lines": [
-        { "at": 0.2, "cmd": "node render.mjs clip.json" },
-        { "at": 1.6, "out": "frame 0/360" },
-        { "at": 2.1, "out": "wrote clip.mp4" }
-      ],
-      "caption": "Rendered in a sandbox"
-    },
-    {
       "kind": "command",
-      "at": 9,
-      "dur": 2.6,
-      "text": "@shipclip clip #1",
+      "at": 2.8,
+      "dur": 3,
+      "text": "@shipclip clip owner/repo#123",
       "typeAt": 0.2,
-      "cps": 12
+      "cps": 14,
+      "size": 72,
+      "caption": "Ask in Slack"
     },
-    { "kind": "end", "at": 11.6, "dur": 2.4, "word": "shipclip", "url": "jonathanbezdek/shipclip#1" }
+    {
+      "kind": "pipeline",
+      "at": 5.8,
+      "dur": 4.2,
+      "steps": ["Read", "Script", "Render", "Check"],
+      "items": [
+        {
+          "label": "PR merged",
+          "chip": "Clip",
+          "at": 0.3,
+          "dur": 2.6
+        }
+      ],
+      "caption": "Rendered in a sandbox",
+      "zoom": 2.2,
+      "y": 540,
+      "x": 705
+    },
+    {
+      "kind": "headline",
+      "at": 10,
+      "dur": 2.4,
+      "title": "You approve, it posts"
+    },
+    {
+      "kind": "end",
+      "at": 12.4,
+      "dur": 2.6,
+      "word": "shipclip",
+      "url": "jonathanbezdek/shipclip"
+    }
   ]
 }

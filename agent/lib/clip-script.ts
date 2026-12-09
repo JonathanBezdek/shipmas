@@ -174,6 +174,12 @@ export const pipelineScene = z.object({
   y: z.number().optional(),
   dx: z.number().optional(),
   dy: z.number().optional(),
+  zoom: z
+    .number()
+    .min(1)
+    .max(3)
+    .optional()
+    .describe("Scale around the centre; about 2.2 for a full-screen pipeline"),
 });
 
 /** Rows of a work feed pushing in from the top: [where, who, what]. */
