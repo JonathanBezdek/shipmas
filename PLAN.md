@@ -54,7 +54,7 @@ agent/
         ├── build.mjs        script → one HTML page, used only by render.mjs
         ├── render.mjs       script → MP4 or PNG stills
         ├── skins.json       the looks: colours and fonts per skin
-        └── fonts/, brand/   Geist files and the logo for the end card
+        └── fonts/           Geist and Geist Mono files
 src/app/                     website: landing page with an example clip
 ```
 
@@ -90,7 +90,7 @@ src/app/                     website: landing page with an example clip
 
 The contract is the film script the `feature-film` engine already reads: JSON with a `skin` and a list of `scenes`, each with `at`, `dur`, a `kind` and that kind's fields. Every frame is a function of time, so stills and video always agree.
 
-- Scene kinds for the submission: `headline` (words that build), `pr` (a pull request card), `terminal` (typed commands), `command` (an install line) and `end` (the logo).
+- Scene kinds for the submission: `headline` (words that build), `pr` (a pull request card), `terminal` (typed commands), `command` (an install line) and `end` (the repo and PR in type; a logo comes later).
 - If time allows: `split` (title left, small vignette right), `pipeline` and `feed`. The engine also has `window`, `board`, `register`, `matrix`, `decision` and `loop`; they stay out of the schema until a clip needs them.
 - Format: 1920 × 1080, 30 fps, H.264. Limits: 8 to 15 s in total, each title or caption at most six words.
 - [ ] Write the zod schema for these kinds in `agent/lib/clip-script.ts`, taken from the engine's fields. `render_clip` validates with it, so a script the engine can't draw never reaches the sandbox.
@@ -105,14 +105,14 @@ What changes, so it ships videos instead of building artifacts:
 
 - [ ] **Output is the MP4 and stills only.** Drop the player page as a deliverable, the artifact publishing, the contact sheet hand-over and the `script.md` beat sheet. `build.mjs` stays as an internal step that `render.mjs` uses to get the page it screenshots; the play, scrub and skin controls come out.
 - [ ] **No network while rendering.** The page loads Geist from Google Fonts today. Bundle the Geist and Geist Mono files in `renderer/fonts/` and load them with `@font-face`.
-- [ ] **No Secani paths.** `build.mjs` reads `public/brand/secani-logo-on-dark.svg` from the repo root, and `render.mjs` requires `@playwright/test`. Read the logo from `renderer/brand/` and use the `playwright` package with the Chromium installed in `prepare`.
+- [ ] **No Secani paths.** `build.mjs` reads `public/brand/secani-logo-on-dark.svg` from the repo root, and `render.mjs` requires `@playwright/test`. Take the logo out of the end card for now and use the `playwright` package with the Chromium installed in `prepare`.
 - [ ] **Skins move to `renderer/skins.json`.** Keep the neutral `reference` look as the default and add one more skin. "Make it your own" is then: edit a skin and the style skill.
 - [ ] **Stills at 960 px wide** for the self-check, at the moment each scene lands.
 - [ ] **The skill becomes `clip-style`.** Keep the arc (hook, mechanism, proof, mark), the frame checklist and the copy rules. Replace "find the feature in the product" with "read the PR". The rule "a capability on screen must exist in the code" becomes: every word and number comes from the PR's title, description or diff; nothing is invented.
 - [ ] Leave out what is specific to Secani or to other people's films: the examples (Nordlicht sample data), the glossary rule, the Secani skin and logo, and the three second-by-second breakdowns of third-party launch films.
 - [ ] Testable locally without eve: `node render.mjs clip.json --out out.mp4`, and `--stills 2,7,13`.
 
-**Open:** `secani` is a private repo without an open license, and shipclip has to be public for the challenge. Copying the engine into shipclip publishes it. Confirm that this is intended before the repo goes public.
+**Decided (Dec 9):** the repo stays private. The engine comes from the private `secani` repo and is not published. The challenge asks for a public repository, so before submitting, either this decision changes or the engine is swapped for something that can be public.
 
 ### 6. Sandbox (`agent/sandbox/sandbox.ts`)
 
@@ -170,7 +170,7 @@ What changes, so it ships videos instead of building artifacts:
 - [ ] Follows the pattern of the official templates: summary, setup steps, local development, customization table (with the style skill as the main point), how it works.
 - [ ] Name what is specific to eve: a Slack session woken by a GitHub webhook through a durable subscription, the sandbox snapshot, the approval step.
 - [ ] State that no paid video model is used, and the cost per clip.
-- [ ] MIT license, `AGENTS.md`.
+- [ ] `AGENTS.md`. No license file while the repo is private.
 - [ ] The example clip as GIF or video at the top. None of the official templates has one, so it stands out.
 
 ## Schedule
@@ -179,7 +179,7 @@ What changes, so it ships videos instead of building artifacts:
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Tue, Dec 9**  | Slack and GitHub connectors. Sandbox test: ffmpeg + Chromium in `prepare`, one of the feature-film example scripts rendered and timed. Subscription round trip on our own repo, deployed, with a fixed MP4 uploaded to the thread. Then copy the film engine in and adapt it (fonts, logo, skins, no player), and write the zod schema. |
 | **Wed, Dec 10** | `render_clip` with stills and self-check, the style skill, `publish_clip`, approval and `post_clip`. Landing page with the example clip, README. A first full demo recording in the evening as a backup.                                                                                                                                |
-| **Thu, Dec 11** | Final demo video (real PR → clip → approve), make the repo public, post on X with @eve and the challenge. One eval if time allows.                                                                                                                                                                                                      |
+| **Thu, Dec 11** | Final demo video (real PR → clip → approve), post on X with @eve and the challenge. One eval if time allows.                                                                                                                                                                                                                            |
 
 The time zone of the deadline isn't on the challenge page. Plan to submit by Thursday midday.
 
@@ -198,8 +198,7 @@ The time zone of the deadline isn't on the challenge page. Plan to submit by Thu
 3. **Who may subscribe:** keep the allow-list. Without `onSubscribe`, any session can subscribe to any repo where the app is installed, private ones included (`channels/github/index.mdx:149`).
 4. **Model:** `agent/agent.ts` still says `openai/gpt-6-luna-fast`. Suggested: a Claude model with vision through the AI Gateway, because the self-check needs to see the stills.
 5. **Demo repo:** which of our own repos does the demo PR live in?
-6. **Publishing the film engine:** it comes from the private `secani` repo. Is it fine for it to be public in shipclip, and under MIT?
-7. **End card:** which logo closes the clip: shipclip's, or the watched repo's name in type?
+6. **Submission:** the challenge requires a public repository and the repo stays private for now. What gets submitted on Dec 11?
 
 ## Risks
 
