@@ -57,7 +57,7 @@ let html = buildPage({ ...script, intro: { day: 11 } }, {});
 html = html.replace(
   /let script = (.*);\n  if \(script\.intro\) \{[\s\S]*?\n  \}\n  const film/,
   (_, json) =>
-    `let script = ${json};\n  script = { ...script, brand: { eve: ${JSON.stringify(readFileSync(join(R, "brand/eve.svg"), "utf8").trim())}, shipmas: ${JSON.stringify(readFileSync(join(R, "brand/shipmas.svg"), "utf8").trim())} } };\n  delete script.intro;\n  const film`,
+    `let script = ${json};\n  script = { ...script, brand: { eve: ${JSON.stringify(readFileSync(join(R, "brand/eve.svg"), "utf8").trim())}, shipmas: ${JSON.stringify(readFileSync(join(R, "brand/shipmas.svg"), "utf8").trim())} } };\n  delete script.intro;\n  window.FILM_SCRIPT = script;\n  const film`,
 );
 html = html.replace(
   "<script>\n{\n  let script",
@@ -72,22 +72,53 @@ const page = join(dir, "video.html");
 writeFileSync(page, html);
 
 const stills = arg("stills");
+// --alpha: a transparent background, for PNG overlays.
+const alpha = process.argv.includes("--alpha");
+if (alpha) {
+  html = html
+    .replace("background:#000}", "background:transparent}")
+    .replace(
+      "window.FILM_SCRIPT = script;",
+      "script.skins = { reference: { bg: 'transparent' } };\n  window.FILM_SCRIPT = script;",
+    );
+  writeFileSync(page, html);
+}
 const browser = await chromium.launch({
   args: ["--disable-gpu", "--font-render-hinting=none"],
 });
 const tab = await browser.newPage({
   viewport: { width: 1920, height: 1080 },
-  deviceScaleFactor: stills ? 0.5 : 1,
+  deviceScaleFactor: stills && !alpha ? 0.5 : 1,
 });
 page && (await tab.goto(`file://${page}`));
 await tab.evaluate(() => document.fonts.ready);
-const duration = await tab.evaluate(() => window.FILM.duration());
+let duration = await tab.evaluate(() => window.FILM.duration());
+// --scene N: only that scene (0-based), from its start to its end.
+const sceneIx = arg("scene");
+let from = 0;
+if (sceneIx !== undefined) {
+  const span = await tab.evaluate((i) => {
+    let prev = 0;
+    const out = window.FILM_SCRIPT.scenes.map((s) => {
+      const dur = s.dur ?? Film.kinds[s.kind].duration(s);
+      const at = s.at ?? prev;
+      prev = at + dur;
+      return { at, dur };
+    });
+    return out[i];
+  }, Number(sceneIx));
+  from = span.at;
+  duration = span.at + span.dur;
+  console.log(
+    `scene ${sceneIx}: ${span.at.toFixed(2)} to ${duration.toFixed(2)} s`,
+  );
+}
 console.log(`duration ${duration.toFixed(2)} s`);
 if (stills) {
   for (const t of stills.split(",").map(Number)) {
     await tab.evaluate((s) => window.FILM.seek(s), t);
     const p = out.replace(/\.mp4$/, "") + `-${t.toFixed(2)}.png`;
-    await tab.screenshot({ path: p });
+    await tab.screenshot({ path: p, omitBackground: alpha });
     console.log(`wrote ${p}`);
   }
 } else {
@@ -121,9 +152,9 @@ if (stills) {
   const done = new Promise((r, j) =>
     ff.on("close", (c) => (c === 0 ? r() : j(new Error(`ffmpeg exited ${c}`)))),
   );
-  const frames = Math.round(duration * fps);
+  const frames = Math.round((duration - from) * fps);
   for (let f = 0; f < frames; f++) {
-    await tab.evaluate((s) => window.FILM.seek(s), f / fps);
+    await tab.evaluate((s) => window.FILM.seek(s), from + f / fps);
     const png = await tab.screenshot({ type: "png" });
     if (!ff.stdin.write(png))
       await new Promise((r) => ff.stdin.once("drain", r));
