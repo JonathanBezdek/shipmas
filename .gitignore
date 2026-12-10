@@ -48,3 +48,4 @@ agent/sandbox/workspace/renderer/node_modules
 
 # the graphics zip sent for download; video/graphics/ holds the same files
 video/*.zip
+video/edit/*.mp4
