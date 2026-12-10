@@ -1,52 +1,56 @@
-# Shipmas: script for the 30 s challenge video
+# Shipmas: script for the challenge video
 
-About 30 s: 4 s to camera, 18 s demo (screen recording with voice-over), 8 s to camera. About 80 words
-spoken, a relaxed pace. The graphics are in `video/graphics/` (rendered with `video/graphics.sh`).
+About 45 s, about 120 words spoken at a relaxed pace. You to camera, with a short demo in the middle.
+The graphics are in `video/graphics/` (`NN-name.mp4` on black for blend mode Screen, `NN-name.png`
+transparent). Cut to the 30 s version at the bottom if it runs long.
 
-| Time    | Picture                                                    | Spoken                                                                                                               | Graphic                                                                        |
-| ------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| 0–4 s   | You, to camera                                             | "This is **Shipmas**, my eve project. Every merge deserves a launch video, so an agent makes it."                    | `01-this-is-shipmas` then `02-every-merge`                                     |
-| 4–8 s   | Demo: Slack                                                | "Tell it in Slack which pull request to watch."                                                                      | `03-ask-in-slack` (small, at the bottom)                                       |
-| 8–15 s  | Demo: merge on GitHub, then the clip appears in the thread | "When it merges, the eve agent reads the PR, writes a script, renders the clip in a sandbox, and posts it in Slack." | `04-pipeline`                                                                  |
-| 15–22 s | Demo: Approve, clip in #launches                           | "You approve, it goes to your launch channel. And every morning you get a recap."                                    | `05-approve-recap`                                                             |
-| 22–26 s | You, to camera                                             | "Want it? Go to **shipmas.dev** and give your agent the setup prompt. The repo brings its own setup skill."          | `06-shipmas-dev`, then `07-setup-skill`                                        |
-| 26–30 s | You, to camera, then the end card                          | "It's not Christmas. It's Shipmas. Ship like never before, until Christmas Eve."                                     | `08b-shipmas-eve-terminal` (the joke), `09-until-christmas-eve`, `10-end-card` |
+| Time    | Picture                                     | Spoken                                                                                                                                                                     | Graphic                                          |
+| ------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| 0–6 s   | You                                         | "These days we ship a lot. Sometimes a hundred pull requests a day, or more."                                                                                              | `11-we-ship-a-lot`                               |
+| 6–12 s  | You                                         | "And it's hard to keep your teammates, or even your customers and users, in the loop on what you shipped."                                                                 | `12-who-knows-what-shipped`                      |
+| 12–15 s | You                                         | "So I built a little project for that. It's called **Shipmas**, at **shipmas.dev**."                                                                                       | `01-this-is-shipmas` or `10-end-card`            |
+| 15–27 s | **Demo**: the recap clip in Slack, playing  | "Every morning it goes through the pull requests you merged the day before and turns them into one short video. It posts it in Slack, and if you want, you share it on X." | `13-every-morning-one-clip`, `14-recap-to-slack` |
+| 27–32 s | You                                         | "Setup is easy: point your agent at the repo. It comes with a setup skill, and that's it."                                                                                 | `06-shipmas-dev`, `07-setup-skill`               |
+| 32–37 s | You                                         | "Next, I'd add sound with ElevenLabs, and post straight to the X API."                                                                                                     | `15-next-sound-and-x`                            |
+| 37–42 s | Demo: a frame of the clip, the SHIPMAS logo | "The look follows the Vercel style I really like: Geist, and the Geist Pixel font."                                                                                        | `16-geist-pixel`                                 |
+| 42–46 s | You, then the end card                      | "It's not Christmas. It's Shipmas. Check out the repo and try it yourself."                                                                                                | `08b-shipmas-eve-terminal`, `17-end-card-repo`   |
 
-## The demo (18 s), shot list
+## The demo, shot list
 
-Record the screen in real time, then speed up the waits (render about 25 s, cut it down to 2).
+1. **The recap in #launches** (8 s): the morning message with the clip. Let it play: in December it
+   opens with the advent intro (terminal → eve → calendar), which explains the name on its own.
+2. **The list of PRs** under the clip (2 s), scrolled once.
+3. Optional, **a single PR clip** (`@shipmas clip owner/repo#N`, Approve) if there's room.
 
-1. **Slack** (4 s): type `@shipmas clip <owner>/<repo>#N when it merges`, shipmas answers that it's watching.
-2. **GitHub** (2 s): click "Merge pull request".
-3. **Slack thread** (5 s): the clip arrives and plays, with Approve / Deny under it. Let 2 to 3 s of the clip play.
-4. **Approve** (3 s): click Approve.
-5. **#launches** (4 s): the clip in the launch channel. Bonus: the morning recap with the advent intro.
+## 30 s version
 
-## The graphics
+"These days we ship a lot, sometimes a hundred PRs a day, and it's hard to keep people in the loop.
+So I built **Shipmas**. Every morning it turns yesterday's merged PRs into one short video in Slack,
+ready to share on X. Point your agent at the repo, it comes with a setup skill. It's not Christmas.
+It's Shipmas. Try it at **shipmas.dev**."
 
-Every graphic comes twice in `video/graphics/`:
+## All graphics
 
-- `NN-name.mp4`: the animation, 1920 × 1080 on black. Put it over the video with blend mode **Screen**
-  (Premiere, DaVinci, Final Cut, CapCut: "Screen" / "Lighten") and the black disappears.
-- `NN-name.png`: the finished last frame on a **transparent** background, for a simple cut-in (`08b` on black).
+| File                        | Content                                                                            |
+| --------------------------- | ---------------------------------------------------------------------------------- |
+| `01-this-is-shipmas`        | "This is Shipmas", My project for the eve Builder Challenge                        |
+| `02-every-merge`            | "Every merge deserves a launch"                                                    |
+| `03-ask-in-slack`           | `@shipmas clip owner/repo#123`, Ask in Slack                                       |
+| `04-pipeline`               | Read → Script → Render → Check → Clip                                              |
+| `05-approve-recap`          | "You approve, it posts", Plus a recap clip every morning                           |
+| `06-shipmas-dev`            | "Go to shipmas.dev", Give your agent the setup prompt                              |
+| `07-setup-skill`            | Terminal: the setup skill connects Vercel, GitHub, Slack                           |
+| `08b-shipmas-eve-terminal`  | The joke, 6 s: "13 days until Christmas Eve" → "Shipmas" + eve logo (PNG on black) |
+| `08-shipmas-eve-joke`       | The joke, 16 s, with the advent calendar                                           |
+| `09-until-christmas-eve`    | "Ship like never before, until Christmas" + eve logo                               |
+| `10-end-card`               | The SHIPMAS logo, shipmas.dev                                                      |
+| `11-we-ship-a-lot`          | "We ship a lot", 100 PRs a day (counts up)                                         |
+| `12-who-knows-what-shipped` | "Who knows what shipped", Teammates, customers, users                              |
+| `13-every-morning-one-clip` | "Every morning, one clip", Of everything merged yesterday                          |
+| `14-recap-to-slack`         | Yesterday → Merged → Script → Render → Slack, Then share it on X                   |
+| `15-next-sound-and-x`       | "Next: sound and X", ElevenLabs voice-over, the X API                              |
+| `16-geist-pixel`            | "Geist, Geist Mono, Geist Pixel", Every frame drawn in Chromium                    |
+| `17-end-card-repo`          | The SHIPMAS logo, github.com/JonathanBezdek/shipmas                                |
 
-| File                       | Content                                                                                          |
-| -------------------------- | ------------------------------------------------------------------------------------------------ |
-| `01-this-is-shipmas`       | "This is Shipmas", My project for the eve Builder Challenge                                      |
-| `02-every-merge`           | "Every merge deserves a launch"                                                                  |
-| `03-ask-in-slack`          | `@shipmas clip owner/repo#123`, Ask in Slack                                                     |
-| `04-pipeline`              | Read → Script → Render → Check → Clip                                                            |
-| `05-approve-recap`         | "You approve, it posts", Plus a recap clip every morning                                         |
-| `06-shipmas-dev`           | "Go to shipmas.dev", Give your agent the setup prompt                                            |
-| `07-setup-skill`           | Terminal: the setup skill connects Vercel, GitHub, Slack                                         |
-| `08b-shipmas-eve-terminal` | The joke, short (6 s; the PNG is on black): "13 days until Christmas Eve" → "Shipmas" + eve logo |
-| `08-shipmas-eve-joke`      | The joke, long (16 s) with the advent calendar, if there's room                                  |
-| `09-until-christmas-eve`   | "Ship like never before, until Christmas" + the eve logo                                         |
-| `10-end-card`              | The SHIPMAS logo, shipmas.dev                                                                    |
-
-Texts live in `video/script.json`; after a change, run `video/graphics.sh` (about 3 minutes).
-
-## 15-second version (for X / Shorts)
-
-"This is Shipmas: merge a pull request, an eve agent makes the launch clip, right in Slack. Go to
-shipmas.dev and give your agent the setup prompt. It's not Christmas. It's Shipmas. Ship until Christmas Eve."
+01–10 come from `video/script.json` (`video/graphics.sh`), 11–17 from `video/extra.json`:
+`node video/render.mjs video/extra.json --scene N --out video/graphics/<name>.mp4`.

@@ -1,0 +1,77 @@
+{
+  "title": "Shipmas: extra graphics for the recap script",
+  "skin": "reference",
+  "scenes": [
+    {
+      "kind": "headline",
+      "at": 0,
+      "dur": 3.5,
+      "title": [
+        { "at": 0, "text": "We ship" },
+        { "at": 0.4, "text": "We ship a lot" }
+      ],
+      "subs": [{ "at": 1.0, "text": "{0>100} PRs a day", "count": 1.2 }]
+    },
+    {
+      "kind": "headline",
+      "at": 3.5,
+      "dur": 3.5,
+      "title": [
+        { "at": 0, "text": "Who knows" },
+        { "at": 0.4, "text": "Who knows what shipped" }
+      ],
+      "subs": [{ "at": 1.2, "text": "Teammates, customers, users" }]
+    },
+    {
+      "kind": "headline",
+      "at": 7,
+      "dur": 3.5,
+      "title": [
+        { "at": 0, "text": "Every morning" },
+        { "at": 0.4, "text": "Every morning, one clip" }
+      ],
+      "subs": [{ "at": 1.2, "text": "Of everything merged yesterday" }]
+    },
+    {
+      "kind": "pipeline",
+      "at": 10.5,
+      "dur": 4,
+      "steps": ["Merged", "Script", "Render", "Slack"],
+      "items": [
+        { "label": "Yesterday", "chip": "Clip", "at": 0.3, "dur": 2.6 }
+      ],
+      "caption": "Then share it on X",
+      "zoom": 2.2,
+      "y": 540,
+      "x": 705
+    },
+    {
+      "kind": "headline",
+      "at": 14.5,
+      "dur": 3.5,
+      "title": [
+        { "at": 0, "text": "Next" },
+        { "at": 0.4, "text": "Next: sound and X" }
+      ],
+      "subs": [{ "at": 1.2, "text": "ElevenLabs voice-over, the X API" }]
+    },
+    {
+      "kind": "headline",
+      "at": 18,
+      "dur": 3.5,
+      "title": [
+        { "at": 0, "text": "Geist" },
+        { "at": 0.4, "text": "Geist, Geist Mono, Geist Pixel" }
+      ],
+      "subs": [{ "at": 1.2, "text": "Every frame drawn in Chromium" }]
+    },
+    {
+      "kind": "end",
+      "at": 21.5,
+      "dur": 3.2,
+      "word": "shipmas",
+      "logo": "shipmas",
+      "caption": "github.com/JonathanBezdek/shipmas"
+    }
+  ]
+}
