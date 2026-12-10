@@ -3,8 +3,8 @@ import { SlackCard } from "./slack-card";
 const steps = [
   {
     title: "Ask in Slack",
-    body: "Mention shipmas with a pull request. It reads the PR and watches it until it merges.",
-    code: "@shipmas clip owner/repo#123",
+    body: null,
+    code: null,
   },
   {
     title: "It renders on merge",
@@ -57,21 +57,6 @@ export default function Home() {
         />
       </section>
 
-      <section className="grid items-center gap-10 md:grid-cols-[1fr_1.3fr]">
-        <div className="flex flex-col gap-4">
-          <h2 className="text-3xl font-semibold tracking-tight">
-            It lives in your Slack thread
-          </h2>
-          <p className="text-muted">
-            Ask in a channel and shipmas answers in the thread. A 🎅 means it
-            picked up the request, the clip arrives when the PR merges, and a 🎁
-            lands once it&rsquo;s posted. Every morning it also posts one recap
-            of everything that shipped.
-          </p>
-        </div>
-        <SlackCard />
-      </section>
-
       <section className="flex flex-col gap-8">
         <h2 className="text-xl font-medium">How it works</h2>
         <ol className="grid gap-6 sm:grid-cols-3">
@@ -82,8 +67,14 @@ export default function Home() {
             >
               <span className="font-mono text-sm text-muted">{i + 1}</span>
               <h3 className="font-medium">{step.title}</h3>
-              <p className="text-muted">{step.body}</p>
-              <code className="font-mono text-sm">{step.code}</code>
+              {step.body ? (
+                <>
+                  <p className="text-muted">{step.body}</p>
+                  <code className="font-mono text-sm">{step.code}</code>
+                </>
+              ) : (
+                <SlackCard />
+              )}
             </li>
           ))}
         </ol>
