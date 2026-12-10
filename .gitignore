@@ -45,3 +45,6 @@ next-env.d.ts
 
 # renderer dependencies (installed in the sandbox by prepare)
 agent/sandbox/workspace/renderer/node_modules
+
+# the graphics zip sent for download; video/graphics/ holds the same files
+video/*.zip
