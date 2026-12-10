@@ -7,7 +7,12 @@ import {
   CLIP_ID,
   LAUNCH_CHANNEL_NAME,
 } from "../lib/clips";
-import { uploadToSlack } from "../lib/slack-upload";
+import {
+  REACTIONS,
+  reactInSlack,
+  slackThreadOf,
+  uploadToSlack,
+} from "../lib/slack-upload";
 
 export default defineTool({
   description: `Post a published clip to the launch channel (${LAUNCH_CHANNEL_NAME}). Always needs the person's approval; ask for it by calling this tool after publish_clip, never before. Each clip is posted at most once.`,
@@ -21,7 +26,7 @@ export default defineTool({
     prompt: () => `Post this clip to ${LAUNCH_CHANNEL_NAME}?`,
   },
   label: { start: () => `Post to ${LAUNCH_CHANNEL_NAME}` },
-  async execute({ clipId, title }) {
+  async execute({ clipId, title }, ctx) {
     const { head, put } = await import("@vercel/blob");
     const found = async (path: string) =>
       head(path).then(
@@ -63,6 +68,18 @@ export default defineTool({
         allowOverwrite: true,
       },
     );
+    // 🎁 on the message that asked for the clip (the thread's first message).
+    const thread = slackThreadOf(ctx.channel);
+    if (thread?.threadTs) {
+      await reactInSlack(
+        {
+          channelId: thread.channelId,
+          ts: thread.threadTs,
+          teamId: thread.teamId,
+        },
+        REACTIONS.posted,
+      );
+    }
     return {
       status: "posted",
       clipId,

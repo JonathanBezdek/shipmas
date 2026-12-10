@@ -74,3 +74,30 @@ export function slackThreadOf(
     teamId: typeof m.teamId === "string" ? m.teamId : undefined,
   };
 }
+
+/** Christmas reactions: 🎅 when shipmas picks up a message, 🎁 on that message once its clip is posted. */
+export const REACTIONS = {
+  picked: "santa",
+  posted: "gift",
+} as const;
+
+/** Adds a reaction to a message. Never throws: a reaction is decoration, not part of the work. */
+export async function reactInSlack(
+  target: { channelId: string; ts: string; teamId?: string },
+  name: string,
+): Promise<void> {
+  try {
+    const res = await callSlackApi({
+      botToken: await slackBotToken(),
+      context: target.teamId ? { teamId: target.teamId } : undefined,
+      operation: "reactions.add",
+      body: { channel: target.channelId, timestamp: target.ts, name },
+    });
+    if (!res.ok && res.error !== "already_reacted")
+      console.warn(
+        `shipmas: reactions.add ${name} failed: ${String(res.error)}`,
+      );
+  } catch (error) {
+    console.warn("shipmas: reactions.add failed", error);
+  }
+}
