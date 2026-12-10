@@ -1,3 +1,5 @@
+import { SlackCard } from "./slack-card";
+
 const steps = [
   {
     title: "Ask in Slack",
@@ -53,6 +55,21 @@ export default function Home() {
           playsInline
           aria-label="An example clip: launch clips from merged PRs, asked for in Slack, rendered in a sandbox, posted after approval."
         />
+      </section>
+
+      <section className="grid items-center gap-10 md:grid-cols-[1fr_1.3fr]">
+        <div className="flex flex-col gap-4">
+          <h2 className="text-3xl font-semibold tracking-tight">
+            It lives in your Slack thread
+          </h2>
+          <p className="text-muted">
+            Ask in a channel and shipmas answers in the thread. A 🎅 means it
+            picked up the request, the clip arrives when the PR merges, and a 🎁
+            lands once it&rsquo;s posted. Every morning it also posts one recap
+            of everything that shipped.
+          </p>
+        </div>
+        <SlackCard />
       </section>
 
       <section className="flex flex-col gap-8">
