@@ -1,0 +1,95 @@
+{
+  "title": "Shipmas: why, what, how — the eve Builder Challenge video",
+  "skin": "reference",
+  "scenes": [
+    {
+      "kind": "headline",
+      "at": 0,
+      "dur": 3.5,
+      "size": "big",
+      "title": [
+        { "at": 0, "text": "This is" },
+        { "at": 0.5, "text": "This is Shipmas" }
+      ],
+      "subs": [
+        { "at": 1.4, "text": "My project for the eve Builder Challenge" }
+      ]
+    },
+    {
+      "kind": "headline",
+      "at": 3.5,
+      "dur": 4,
+      "title": [
+        { "at": 0, "text": "Every merge" },
+        { "at": 0.5, "text": "Every merge deserves a launch" }
+      ],
+      "subs": [{ "at": 1.6, "text": "Nobody has time to make the video" }]
+    },
+    {
+      "kind": "command",
+      "at": 7.5,
+      "dur": 3.5,
+      "text": "@shipmas clip owner/repo#123",
+      "typeAt": 0.2,
+      "cps": 16,
+      "size": 72,
+      "caption": "Ask in Slack"
+    },
+    {
+      "kind": "pipeline",
+      "at": 11,
+      "dur": 4,
+      "steps": ["Read", "Script", "Render", "Check"],
+      "items": [
+        { "label": "PR merged", "chip": "Clip", "at": 0.3, "dur": 2.6 }
+      ],
+      "caption": "On merge, a clip in Slack",
+      "zoom": 2.2,
+      "y": 540,
+      "x": 705
+    },
+    {
+      "kind": "headline",
+      "at": 15,
+      "dur": 3,
+      "title": [
+        { "at": 0, "text": "You approve" },
+        { "at": 0.5, "text": "You approve, it posts" }
+      ],
+      "subs": [{ "at": 1.2, "text": "Plus a recap clip every morning" }]
+    },
+    {
+      "kind": "headline",
+      "at": 18,
+      "dur": 4,
+      "title": [
+        { "at": 0, "text": "Go to" },
+        { "at": 0.4, "text": "Go to shipmas.dev" }
+      ],
+      "subs": [{ "at": 1.3, "text": "Give your agent the setup prompt" }]
+    },
+    {
+      "kind": "terminal",
+      "at": 22,
+      "dur": 4.5,
+      "cps": 26,
+      "lines": [
+        { "at": 0.2, "cmd": "claude \"set up shipmas\"" },
+        { "at": 1.4, "out": "skill  shipmas-setup" },
+        { "at": 2.0, "out": "  ✓ Vercel   deploy, Blob store" },
+        { "at": 2.4, "out": "  ✓ GitHub   connector, webhook" },
+        { "at": 2.8, "out": "  ✓ Slack    connector, channel" }
+      ],
+      "caption": "The repo brings its own skill"
+    },
+    { "kind": "advent", "at": 26.5, "day": 11 },
+    { "kind": "shipline", "dur": 4 },
+    {
+      "kind": "end",
+      "dur": 3.2,
+      "word": "shipmas",
+      "logo": "shipmas",
+      "caption": "shipmas.dev"
+    }
+  ]
+}
