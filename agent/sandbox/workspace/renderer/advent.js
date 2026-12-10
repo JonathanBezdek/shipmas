@@ -4,19 +4,21 @@
 // "Christmas" word by word (Ctrl+W) and types "Shipmas e", which Tab completes to the eve wordmark. The eve flies
 // onto door 24 of an advent calendar (24 doors of different sizes, a ragged outline, numbers shuffled); the
 // doors already shipped swing open with their pixel icons, the camera moves into today's door, it opens, a
-// pixel gift builds and its lid lifts, and the date shows in Geist Pixel. With `next`, a last screen follows:
+// pixel gift of the logo builds and its red ribbon is tied, and the date shows in Geist Pixel. With `next`, a last screen follows:
 // the SHIPMAS wordmark slides in on its speed trails, then "Coming December 11th".
 //
 // Props: day (1 to 24, required); next (the next ship's day, or a text such as "next week", optional); label (the
 // door's text, default "December 9th"); opened (icon names for the doors already open, cycled). Leave out `dur`:
-// the scene takes the time it needs (about 15 s, 19.5 s with `next`), and a scene without `at` follows it.
+// the scene takes the time it needs (about 11.5 s, 14.5 s with `next`), and a scene without `at` follows it.
 // Needs the Geist Pixel font and the brand marks `eve` and `shipmas`: build.mjs adds them when a script uses
 // this kind. Colours are Geist's colour scales, not Secani's: Shipmas is its own campaign look.
 (() => {
+  const BOW = '#FF4D5E'; // the logo's bow red
   const C = { blue: '#0070f3', red: '#e5484d', amber: '#ffb224', green: '#46a758', teal: '#12a594', purple: '#8e4ec6', pink: '#e93d82', ink: '#ededed' };
   // Pixel icons, 7 wide. x = the icon's colour, w = white, . = empty.
   const ICONS = {
-    gift: { rows: ['.x...x.', '..x.x..', '...x...', 'www.www', '.......', 'www.www', 'www.www', 'www.www'], x: C.red },
+    // The shipmas logo's gift, with its ribbon (r) tied in the bow's red.
+    gift: { rows: ['.x...x.', '..x.x..', '...x...', 'wwwrwww', 'rrrrrrr', 'wwwrwww', 'wwwrwww', 'wwwrwww'], x: BOW, r: BOW },
     star: { rows: ['...x...', '...x...', 'xxxxxxx', '.xxxxx.', '..xxx..', '.xx.xx.', 'x.....x'], x: C.amber },
     tree: { rows: ['...x...', '..xxx..', '.xxxxx.', '..xxx..', '.xxxxx.', 'xxxxxxx', '...w...'], x: C.green },
     rocket: { rows: ['...w...', '..www..', '..w.w..', '..www..', '.wwwww.', 'w.www.w', '..x.x..'], x: C.blue },
@@ -75,7 +77,7 @@
   const ordinal = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
   const cells = (ic) => {
     const out = [];
-    ic.rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') out.push({ x, y, fill: ch === 'w' ? C.ink : ic.x, bow: ch === 'x' }); }));
+    ic.rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') out.push({ x, y, fill: ch === 'w' ? C.ink : ch === 'r' ? ic.r : ic.x, bow: ch === 'x', ribbon: ch === 'r' }); }));
     return out;
   };
   const svgIcon = (ic) => `<svg viewBox="0 0 63 ${ic.rows.length * 9}">${cells(ic).map((c) => `<rect x="${c.x * 9}" y="${c.y * 9}" width="8" height="8" fill="${c.fill}"/>`).join('')}</svg>`;
@@ -105,8 +107,9 @@
     return P;
   }
   // Seconds the scene needs: the terminal, the calendar and the gift, and the "coming" screen with `next`.
-  const NEXT = 9.0, END = 13.6;
-  const length = (s) => plan(s).O + (s.next ? END : NEXT + 0.6);
+  // The calendar's beats, in seconds after O: the camera moves in, today's door opens, the gift is wrapped.
+  const ZOOM = 1.8, DOOR = 2.35, GIFT = 2.6, NEXT = 5.0, END = 8.0;
+  const length = (s) => plan(s).O + (s.next ? END : NEXT + 0.4);
 
   function advent(s, el, ctx) {
     if (!document.getElementById('film-advent-css')) {
@@ -155,7 +158,8 @@
     fly.className = 'av-fly av-eve';
     fly.innerHTML = ctx.brand.eve || '';
 
-    // The gift, pixel by pixel at 56 px a unit: the box from the bottom up, then the bow from its knot out.
+    // The gift, pixel by pixel at 56 px a unit: the box from the bottom up, the ribbon up its middle and out to
+    // the sides, then the bow from its knot out. `at` is when each pixel lands, in seconds after GIFT.
     const U = 56, gx0 = (1920 - 7 * U) / 2 + 4, gy0 = 236;
     const big = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     big.setAttribute('width', '1920');
@@ -167,8 +171,12 @@
       r.setAttribute('height', U - 8);
       r.setAttribute('fill', c.fill);
       big.append(r);
-      const order = c.bow ? 30 + (2 - c.y) * 2 + (c.x > 3 ? 1 : 0) : (7 - c.y) * 3 + Math.abs(c.x - 3) * 0.4;
-      return { ...c, r, order, lid: c.y <= 3 };
+      const at = c.bow
+        ? 0.95 + ((2 - c.y) * 2 + (c.x > 3 ? 1 : 0)) * 0.06
+        : c.ribbon
+          ? 0.5 + (c.x === 3 ? 7 - c.y : 4 + Math.abs(c.x - 3)) * 0.05
+          : ((7 - c.y) * 3 + Math.abs(c.x - 3) * 0.4) * 0.025;
+      return { ...c, r, at };
     });
     const day = document.createElement('div');
     day.className = 'av-day px';
@@ -182,6 +190,8 @@
     const T = doors[TODAY], E = doors[24];
     const dEve = E.d.querySelector('.av-f .av-eve');
     const tx = T.r.x + T.r.w / 2, ty = T.r.y + T.r.h / 2;
+    // The doors already shipped open one after another, all within about a second.
+    const step = Math.min(0.09, 1.1 / Math.max(1, TODAY - 1));
     const swing = (pn, p) => { pn.style.transform = `rotateY(${(-100 * p).toFixed(2)}deg)`; };
 
     return (t) => {
@@ -221,36 +231,35 @@
       const c = t - O;
       for (const [key, { d, pn, icon }] of Object.entries(doors)) {
         const n = Number(key);
-        d.style.opacity = eo(pr(c, 0.4 + ((n * 7) % 24) * 0.025, 0.3));
+        d.style.opacity = eo(pr(c, 0.15 + ((n * 7) % 24) * 0.018, 0.25));
         if (n < TODAY) {
-          swing(pn, eo(pr(c, 1.2 + (n - 1) * 0.14, 0.5)));
-          if (icon) icon.style.transform = `scale(${Math.max(0, back(pr(c, 1.35 + (n - 1) * 0.14, 0.35))).toFixed(3)})`;
+          swing(pn, eo(pr(c, 0.55 + (n - 1) * step, 0.4)));
+          if (icon) icon.style.transform = `scale(${Math.max(0, back(pr(c, 0.65 + (n - 1) * step, 0.3))).toFixed(3)})`;
         }
       }
       // The camera moves into today's door, which ends 580 px high, so the gift pops out of it.
-      const z = eio(pr(c, 2.9, 1.2));
+      const z = eio(pr(c, ZOOM, 0.8));
       const sc = 1 + z * (580 / T.r.h - 1);
       grid.style.transform = `translate(${(tx + (960 - tx) * z - tx * sc).toFixed(1)}px,${(ty + (540 - ty) * z - ty * sc).toFixed(1)}px) scale(${sc.toFixed(3)})`;
       for (const [n, { d }] of Object.entries(doors)) if (Number(n) !== TODAY) d.style.filter = `opacity(${(1 - z).toFixed(3)})`;
-      swing(T.pn, eio(pr(c, 4.0, 0.7)));
-      const lift = eio(pr(c, 7.1, 0.6)) * U * 1.6;
+      swing(T.pn, eio(pr(c, DOOR, 0.45)));
       for (const g of gift) {
-        const k = Math.max(0, back(pr(c, 4.6 + g.order * 0.07, 0.32)));
-        const gx = gx0 + g.x * U + (U - 8) / 2, gy = gy0 + g.y * U + (U - 8) / 2 - (g.lid ? lift : 0);
+        const k = eo(pr(c, GIFT + g.at, g.ribbon ? 0.14 : 0.22));
+        const gx = gx0 + g.x * U + (U - 8) / 2, gy = gy0 + g.y * U + (U - 8) / 2;
         g.r.setAttribute('transform', `translate(${(gx - ((U - 8) / 2) * k).toFixed(1)} ${(gy - ((U - 8) / 2) * k).toFixed(1)}) scale(${k.toFixed(3)})`);
-        g.r.style.opacity = c < 4.6 ? 0 : 1;
+        g.r.style.opacity = k > 0 ? 1 : 0;
       }
-      day.style.opacity = eo(pr(c, 7.5, 0.45));
+      day.style.opacity = eo(pr(c, GIFT + 1.4, 0.35));
       // With `next`: the door gives way to the SHIPMAS wordmark, then the date of the next ship.
       const away = s.next ? 1 - pr(c, NEXT, 0.35) : 1;
       grid.style.opacity = big.style.opacity = away;
       day.style.opacity *= away;
       if (lk) {
         next.style.opacity = 1 - pr(c, END - 0.3, 0.3);
-        lk.style.opacity = eo(pr(c, NEXT + 0.45, 0.35));
-        lk.style.transform = `translateX(${((1 - eo(pr(c, NEXT + 0.45, 0.8))) * -260).toFixed(1)}px)`;
-        nx.style.opacity = eo(pr(c, NEXT + 2.0, 0.45));
-        nx.style.transform = `translateY(${((1 - eo(pr(c, NEXT + 2.0, 0.45))) * 10).toFixed(1)}px)`;
+        lk.style.opacity = eo(pr(c, NEXT + 0.3, 0.3));
+        lk.style.transform = `translateX(${((1 - eo(pr(c, NEXT + 0.3, 0.6))) * -260).toFixed(1)}px)`;
+        nx.style.opacity = eo(pr(c, NEXT + 1.2, 0.35));
+        nx.style.transform = `translateY(${((1 - eo(pr(c, NEXT + 1.2, 0.35))) * 10).toFixed(1)}px)`;
       }
     };
   }
