@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 // The hero's Slack window: someone asks for a clip, shipmas reacts and watches the PR, the PR merges, the
-// clip lands in the thread and a card asks to post it. The button approves it (or it approves itself after
+// clip lands in the thread and asks to be posted. The button approves it (or it approves itself after
 // a moment), then replays the whole thing. With reduced motion it shows the end state.
 
 const TIMES = [0.3, 0.9, 1.6, 3.0, 4.0, 5.0]; // seconds at which phases 1 to 6 start
@@ -131,8 +131,8 @@ export function HeroSlack() {
   const waiting = phase === 6;
 
   return (
-    <div className="relative pb-24 sm:pb-16">
-      <div className="overflow-hidden rounded-xl border border-border bg-background text-sm shadow-2xl shadow-black/20">
+    <div className="flex flex-col gap-3">
+      <div className="overflow-hidden rounded-xl border border-border bg-background text-sm">
         <div className="relative flex items-center border-b border-border px-4 py-3">
           <div className="flex gap-1.5" aria-hidden>
             <span className="size-3 rounded-full bg-[#ff5f57]" />
@@ -143,7 +143,7 @@ export function HeroSlack() {
             # eng
           </span>
         </div>
-        <div className="flex min-h-[26rem] flex-col gap-5 p-5">
+        <div className="flex min-h-[30rem] flex-col gap-5 p-5">
           <Shown on={phase >= 1} className="flex gap-3">
             <span
               aria-hidden
@@ -170,7 +170,7 @@ export function HeroSlack() {
             <ShipmasAvatar />
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <Header name="shipmas" time="10:02 AM" app />
-              <p>Watching it. I&rsquo;ll make the clip when it merges.</p>
+              <p>Watching it.</p>
               <div className="flex items-start gap-3 rounded-lg border border-border px-3.5 py-3">
                 <PrIcon merged={merged} />
                 <div className="flex min-w-0 flex-col">
@@ -189,7 +189,7 @@ export function HeroSlack() {
             <ShipmasAvatar />
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <Header name="shipmas" time="11:04 AM" app />
-              <p>Merged. Here&rsquo;s the clip:</p>
+              <p>Merged. Here&rsquo;s the clip.</p>
               <div className="relative w-full max-w-72 overflow-hidden rounded-lg border border-border">
                 {/* eslint-disable-next-line @next/next/no-img-element -- static poster */}
                 <img
@@ -209,51 +209,31 @@ export function HeroSlack() {
                   </span>
                 </span>
               </div>
+              <Shown
+                on={phase >= 6}
+                className="flex flex-wrap items-center gap-2 text-xs"
+              >
+                <span className="basis-full text-sm sm:mr-1 sm:basis-auto">
+                  {posted ? "Posted to #launches." : "Post to #launches?"}
+                </span>
+                <span
+                  className={`rounded-md px-3 py-1 font-medium transition-colors ${posted ? "bg-foreground text-background" : "border border-border"}`}
+                >
+                  Approve
+                </span>
+                <span className="rounded-md border border-border px-3 py-1 font-medium">
+                  Deny
+                </span>
+              </Shown>
             </div>
           </Shown>
         </div>
       </div>
 
-      {/* The approval card, floating over the window's lower left corner. */}
-      <Shown
-        on={phase >= 6}
-        className="absolute bottom-0 left-0 w-[min(22rem,90%)] sm:-left-8"
-      >
-        <div className="flex flex-col gap-3 rounded-xl border border-border bg-background p-4 text-sm shadow-2xl shadow-black/40">
-          <span className="flex items-center gap-2 font-mono text-xs text-muted">
-            <PrIcon merged /> acme/app#482
-          </span>
-          <span className="font-medium">
-            {posted ? "Posted to #launches" : "Post this clip to #launches?"}
-          </span>
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1">
-              <span className="size-2 rounded-full bg-[#3fb950]" /> Rendered
-            </span>
-            <span className="rounded-md border border-border px-2 py-1">
-              12 s · 1080p
-            </span>
-            <span className="text-muted">
-              {posted ? "Approved by Alex" : "Waiting for approval"}
-            </span>
-          </div>
-          <div className="flex gap-2 border-t border-border pt-3 text-xs font-medium">
-            <span
-              className={`rounded-md px-3 py-1 transition-colors ${posted ? "bg-foreground text-background" : "border border-border"}`}
-            >
-              Approve
-            </span>
-            <span className="rounded-md border border-border px-3 py-1">
-              Deny
-            </span>
-          </div>
-        </div>
-      </Shown>
-
       <button
         type="button"
         onClick={() => (waiting ? setPhase(LAST) : play())}
-        className="absolute right-2 bottom-2 flex items-center gap-2 text-sm font-medium hover:text-accent sm:bottom-3"
+        className="flex items-center gap-2 self-end text-sm font-medium text-muted hover:text-foreground"
       >
         <svg
           viewBox="0 0 24 24"
