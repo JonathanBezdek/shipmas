@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
 # Builds shipmas-complete.mp4 from shipmas-final.mp4 (edit.py): the talk, a fade to the title card
-# "This is a little demo" (demo-card.mp4, from video/demo-card.json), the demo (public/example-clip.mp4,
-# without its own end card), a fade to the end card. Run after edit.py.
+# "This is a little demo" (demo-card.mp4, from video/demo-card.json), the demo: the real daily recap of
+# December 10 (../demo/recap-dec-10.mp4, advent intro + PRs #1 to #7, without its own end card), a fade to
+# the end card. Run after edit.py.
 set -euo pipefail
 cd "$(dirname "$0")"
-END=3.2 CARD=2.4 DEMO=12.4 F=0.4 X=0.3
+END=3.2 CARD=2.4 F=0.4 X=0.3
+DEMO_FILE=../demo/recap-dec-10.mp4
+DEMO=$(python3 -c "print(round($(ffprobe -v error -show_entries format=duration -of csv=p=0 $DEMO_FILE) - 2.8, 3))")  # minus its end card
 D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 shipmas-final.mp4)
 T=$(python3 -c "print(round($D - $END, 3))")                    # where the talk ends
 O2=$(python3 -c "print($T + $CARD - $X)")                         # card -> demo
 O3=$(python3 -c "print($T + $CARD - $X + $DEMO - $X)")            # demo -> end card
 TOT=$(python3 -c "print($O3 + $END)")
-ffmpeg -loglevel error -y -i shipmas-final.mp4 -i demo-card.mp4 -i ../../public/example-clip.mp4 -filter_complex "\
+ffmpeg -loglevel error -y -i shipmas-final.mp4 -i demo-card.mp4 -i "$DEMO_FILE" -filter_complex "\
 [0:v]trim=0:$T,setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=$F,fps=30,settb=1/30[v0];\
 [1:v]setpts=PTS-STARTPTS,fps=30,format=yuv420p,settb=1/30[v1];\
 [2:v]trim=0:$DEMO,setpts=PTS-STARTPTS,fps=30,format=yuv420p,settb=1/30[v2];\

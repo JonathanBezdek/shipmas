@@ -1,0 +1,24 @@
+{
+  "title": "The daily recap of December 10, 2026: what jonathanbezdek/shipmas merged on December 9 (PRs #1 to #7)",
+  "skin": "reference",
+  "format": "recap",
+  "intro": { "day": 10 },
+  "scenes": [
+    { "kind": "headline", "at": 0, "dur": 3,
+      "title": [{ "at": 0, "text": "Shipped" }, { "at": 0.4, "text": "Shipped yesterday" }],
+      "subs": [{ "at": 1.0, "text": "{0>7} pull requests merged", "count": 1.0 }] },
+    { "kind": "pr", "at": 3, "dur": 3.6, "title": "shipmas: launch clips from merged PRs", "number": 1,
+      "author": "JonathanBezdek", "head": "claude/project-thread-r07fnd", "base": "main", "commits": 19,
+      "commit": "2aa49cb", "mergeAt": 1.4, "caption": "jonathanbezdek/shipmas#1" },
+    { "kind": "headline", "at": 6.6, "dur": 2.8, "title": "One recap clip every morning",
+      "caption": "jonathanbezdek/shipmas#5" },
+    { "kind": "headline", "at": 9.4, "dur": 2.8, "title": "Recaps open with an advent calendar",
+      "caption": "jonathanbezdek/shipmas#6" },
+    { "kind": "headline", "at": 12.2, "dur": 2.6, "title": "Clips say what shipped",
+      "caption": "jonathanbezdek/shipmas#7" },
+    { "kind": "headline", "at": 14.8, "dur": 2.6, "title": "Slack setup finds your workspace",
+      "caption": "jonathanbezdek/shipmas#4" },
+    { "kind": "headline", "at": 17.4, "dur": 2.2, "title": "And 2 more setup docs" },
+    { "kind": "end", "at": 19.6, "dur": 2.8, "word": "shipmas", "logo": "shipmas", "url": "Dec 9" }
+  ]
+}
