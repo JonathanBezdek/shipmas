@@ -1,3 +1,4 @@
+import { homeJsonLd, serializeJsonLd } from "@/lib/agent-docs";
 import { HeroSlack } from "./hero-slack";
 import { HeroStart } from "./hero-start";
 
@@ -17,6 +18,10 @@ const links = [
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-24 px-6 py-16 sm:py-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(homeJsonLd) }}
+      />
       <section className="flex flex-col gap-12">
         <div className="flex flex-col items-start gap-8">
           {/* eslint-disable-next-line @next/next/no-img-element -- static SVG logo */}
