@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-// "For you | For your agent": the line to type in Slack, or a prompt that has a coding agent set shipmas up.
-// The copy button copies the whole thing; the box shows its first line.
+// One copy box: a prompt that has a coding agent set shipmas up (the box shows its first words), and an
+// arrow that scrolls down to How it works.
 
 const SETUP_PROMPT = `Set up shipmas for my team: an eve agent on Vercel that turns merged pull requests into short launch clips in Slack, asks before posting them to our launch channel, and posts one recap clip of everything merged every morning.
 
@@ -16,23 +16,12 @@ Use the shipmas-setup skill in .claude/skills/shipmas-setup of the shipmas code 
 
 Check every step before the next one, and tell me exactly what to click when a step needs my browser.`;
 
-const TABS = [
-  { id: "you", label: "For you", text: "@shipmas clip owner/repo#123" },
-  {
-    id: "agent",
-    label: "For your agent",
-    text: SETUP_PROMPT,
-  },
-] as const;
-
 export function HeroStart() {
-  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("agent");
   const [copied, setCopied] = useState(false);
-  const cur = TABS.find((t) => t.id === tab)!;
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(cur.text);
+      await navigator.clipboard.writeText(SETUP_PROMPT);
     } catch {
       return; // no clipboard (an insecure page or a denied permission): nothing to confirm
     }
@@ -41,40 +30,17 @@ export function HeroStart() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div role="tablist" className="flex items-center gap-3 text-sm">
-        {TABS.map((t, i) => (
-          <span key={t.id} className="flex items-center gap-3">
-            {i > 0 && <span aria-hidden className="h-4 w-px bg-border" />}
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === t.id}
-              onClick={() => setTab(t.id)}
-              className={
-                tab === t.id
-                  ? "text-foreground"
-                  : "text-muted hover:text-foreground"
-              }
-            >
-              {t.label}
-            </button>
-          </span>
-        ))}
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-col gap-3">
+      <span className="text-sm text-muted">Paste this into your agent</span>
+      <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={copy}
-          className="flex h-12 max-w-full items-center gap-3 rounded-full border border-border px-5 font-mono text-sm hover:border-foreground/40"
-          aria-label={
-            tab === "agent" ? "Copy the setup prompt" : "Copy the Slack command"
-          }
+          className="flex h-12 min-w-0 items-center gap-3 rounded-full border border-border px-5 font-mono text-sm hover:border-foreground/40"
+          aria-label="Copy the setup prompt"
         >
-          <span className="text-muted">{tab === "agent" ? ">" : "$"}</span>
-          <span className="truncate">
-            {tab === "agent" ? "Set up shipmas for my team…" : cur.text}
-          </span>
+          <span className="text-muted">&gt;</span>
+          <span className="truncate">Set up shipmas for my team…</span>
           <span className="shrink-0 text-muted">
             {copied ? (
               "Copied"
@@ -92,9 +58,22 @@ export function HeroStart() {
         </button>
         <a
           href="#how-it-works"
-          className="flex h-12 items-center rounded-full bg-foreground px-6 font-medium text-background hover:opacity-90"
+          aria-label="How it works"
+          onClick={(e) => {
+            const target = document.getElementById("how-it-works");
+            if (!target) return;
+            e.preventDefault();
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+          className="grid size-12 shrink-0 place-items-center rounded-full border border-border text-muted hover:border-foreground/40 hover:text-foreground"
         >
-          How it works
+          <svg
+            viewBox="0 0 24 24"
+            className="size-5 fill-none stroke-current stroke-2"
+            aria-hidden
+          >
+            <path d="M12 5v14M6 13l6 6 6-6" />
+          </svg>
         </a>
       </div>
     </div>
