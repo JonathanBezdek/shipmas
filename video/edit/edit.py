@@ -173,11 +173,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 # The boxes, drawn by libass in the same subtitle file; the icons go on top as PNG overlays.
 from PIL import Image
 
-BX, BY, PAD, GAP, ICON_H = 72, 72, 26, 22, 96
+BX, BY, PAD, GAP, ICON_H = 120, 270, 40, 36, 160  # left, above the middle
 icon_shows = []  # (icon, out start, out end, x, y)
 
 
-def rounded(w, h, r=24):
+def rounded(w, h, r=36):
     return (f"m {r} 0 l {w - r} 0 b {w} 0 {w} 0 {w} {r} l {w} {h - r} b {w} {h} {w} {h} {w - r} {h} "
             f"l {r} {h} b 0 {h} 0 {h} 0 {h - r} l 0 {r} b 0 0 0 0 {r} 0")
 
@@ -186,10 +186,18 @@ with open(ass, "a") as f:
     for t, a, b, icons in PANELS:
         oa, ob = to_out(t, a), to_out(t, b)
         widths = [Image.open(os.path.join(HERE, "icons", f"{n}.png")).size[0] for _, n in icons]
-        bw = sum(widths) + GAP * (len(icons) - 1) + 2 * PAD
         bh = ICON_H + 2 * PAD
-        f.write(f"Dialogue: 1,{ts(oa)},{ts(ob)},Sub,,0,0,0,,{{\\an7\\pos({BX},{BY})\\bord0\\shad0\\1c&H000000&\\1a&H38&"
-                f"\\fad(140,160)\\p1}}{rounded(bw, bh)}\n")
+        # The card grows by one slot as each icon arrives; it fades in with the first and out with the last.
+        starts_at = [max(oa, to_out(t, at)) for at, _ in icons]
+        starts_at[0] = oa
+        for i in range(len(icons)):
+            s0, s1 = starts_at[i], starts_at[i + 1] if i + 1 < len(icons) else ob
+            if s1 <= s0:
+                continue
+            bw = sum(widths[: i + 1]) + GAP * i + 2 * PAD
+            fade = f"\\fad({140 if i == 0 else 0},{160 if i == len(icons) - 1 else 0})"
+            f.write(f"Dialogue: 1,{ts(s0)},{ts(s1)},Sub,,0,0,0,,{{\\an7\\pos({BX},{BY})\\bord2\\shad0\\1c&H101010&"
+                    f"\\1a&H70&\\3c&HFFFFFF&\\3a&HC8&{fade}\\p1}}{rounded(bw, bh)}\n")  # translucent, faint edge
         x = BX + PAD
         for (at, n), w in zip(icons, widths):
             icon_shows.append((n, to_out(t, at), ob, x, BY + PAD))
