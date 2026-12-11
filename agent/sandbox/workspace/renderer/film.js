@@ -483,6 +483,7 @@
     const mark = ctx.brand[ctx.skinName] || (logo && (logo[variant] || logo.dark || logo.light)) || `<div class="mark-word">${esc(s.word || '')}</div>`;
     box.innerHTML = `<div class="em">${mark}</div>`;
     if (s.url) box.firstChild.insertAdjacentHTML('beforeend', `<div class="mono" style="text-align:center;margin-top:${logo ? 48 : 36}px;font-size:24px;letter-spacing:.3em;color:var(--ink2)">${esc(s.url)}</div>`);
+    if (s.by) box.firstChild.insertAdjacentHTML('beforeend', `<div style="text-align:center;margin-top:20px;font-size:30px;color:var(--ink2)">${esc(s.by)}</div>`);
     el.append(box);
     const em = box.firstChild;
     return (local) => {
@@ -875,8 +876,17 @@
       ch.setAttribute('stroke', 'var(--ink3)');
       ch.setAttribute('stroke-width', '3');
       ch.setAttribute('fill', 'none');
-      svg.append(p, ch);
-      return { p, ch, x1, x2, y, len: x2 - x1, t0: N[i].t0 + 0.2 };
+      // The lit copy of the wire: the pulse draws it in as it travels, so the whole path lights up.
+      const hi = document.createElementNS(NS, 'path');
+      hi.setAttribute('d', `M${x1} ${y}H${x2}`);
+      hi.setAttribute('stroke', 'var(--ink)');
+      hi.setAttribute('stroke-width', '4');
+      hi.setAttribute('fill', 'none');
+      const hch = ch.cloneNode();
+      hch.setAttribute('stroke', 'var(--ink)');
+      hch.setAttribute('stroke-width', '4');
+      svg.append(p, ch, hi, hch);
+      return { p, ch, hi, hch, x1, x2, y, len: x2 - x1, t0: N[i].t0 + 0.2 };
     });
     const dot = document.createElementNS(NS, 'circle');
     dot.setAttribute('r', '9');
@@ -897,16 +907,29 @@
         w.ch.style.opacity = v >= 0.98 ? 1 : 0;
       });
       dot.style.opacity = 0;
+      wires.forEach((w) => {
+        w.hi.style.opacity = 0;
+        w.hch.style.opacity = 0;
+      });
       if (local >= built && n > 1) {
-        const cycle = (n - 1) * hop + 0.5, u = (local - built) % cycle, k = Math.floor(u / hop);
-        if (k < n - 1) {
-          const w = wires[k], f = eio(cl((u - k * hop) / hop));
-          dot.setAttribute('cx', w.x1 + w.len * f);
-          dot.setAttribute('cy', w.y);
-          dot.style.opacity = 1;
-          N[k].d.classList.toggle('on', f < 0.5);
-          N[k + 1].d.classList.toggle('on', f >= 0.5);
-        } else N[n - 1].d.classList.add('on');
+        // One run: the pulse travels box to box and leaves the wires lit behind it, the path holds lit,
+        // then fades and the next run starts.
+        const run = (n - 1) * hop, hold = 0.7, fade = 0.35, cycle = run + hold + fade;
+        const u = (local - built) % cycle, head = Math.min(u / hop, n - 1);
+        const alpha = 1 - eio(pr(u, run + hold, fade));
+        wires.forEach((w, k) => {
+          const f = eio(cl(head - k));
+          w.hi.style.strokeDasharray = `${w.len}`;
+          w.hi.style.strokeDashoffset = `${w.len * (1 - f)}`;
+          w.hi.style.opacity = f > 0 ? alpha : 0;
+          w.hch.style.opacity = f >= 0.98 ? alpha : 0;
+          if (f > 0 && f < 1) {
+            dot.setAttribute('cx', w.x1 + w.len * f);
+            dot.setAttribute('cy', w.y);
+            dot.style.opacity = 1;
+          }
+        });
+        N.forEach((o, k) => o.d.classList.toggle('on', alpha > 0.5 && head >= k - 0.05));
       }
     };
   };
