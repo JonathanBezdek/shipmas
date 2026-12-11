@@ -1,0 +1,9 @@
+{
+  "title": "Title card before the demo in the challenge video",
+  "skin": "reference",
+  "scenes": [
+    { "kind": "headline", "at": 0, "dur": 2.4,
+      "title": [{ "at": 0.15, "text": "This is" }, { "at": 0.45, "text": "This is a little demo" }],
+      "fadeIn": 0, "fadeOut": 0 }
+  ]
+}

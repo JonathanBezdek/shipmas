@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Builds shipmas-complete.mp4 from shipmas-final.mp4 (edit.py): the talk, a fade to the title card
+# "This is a little demo" (demo-card.mp4, from video/demo-card.json), the demo (public/example-clip.mp4,
+# without its own end card), a fade to the end card. Run after edit.py.
+set -euo pipefail
+cd "$(dirname "$0")"
+END=3.2 CARD=2.4 DEMO=12.4 F=0.4 X=0.3
+D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 shipmas-final.mp4)
+T=$(python3 -c "print(round($D - $END, 3))")                    # where the talk ends
+O2=$(python3 -c "print($T + $CARD - $X)")                         # card -> demo
+O3=$(python3 -c "print($T + $CARD - $X + $DEMO - $X)")            # demo -> end card
+TOT=$(python3 -c "print($O3 + $END)")
+ffmpeg -loglevel error -y -i shipmas-final.mp4 -i demo-card.mp4 -i ../../public/example-clip.mp4 -filter_complex "\
+[0:v]trim=0:$T,setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=$F,fps=30,settb=1/30[v0];\
+[1:v]setpts=PTS-STARTPTS,fps=30,format=yuv420p,settb=1/30[v1];\
+[2:v]trim=0:$DEMO,setpts=PTS-STARTPTS,fps=30,format=yuv420p,settb=1/30[v2];\
+[0:v]trim=$T,setpts=PTS-STARTPTS,fps=30,settb=1/30[v3];\
+[v0][v1]xfade=transition=fade:duration=$F:offset=$T[x1];\
+[x1][v2]xfade=transition=fade:duration=$X:offset=$O2[x2];\
+[x2][v3]xfade=transition=fade:duration=$X:offset=$O3[v];\
+[0:a]atrim=0:$T,asetpts=PTS-STARTPTS,apad,atrim=0:$TOT[a]" -map "[v]" -map "[a]" \
+  -c:v libx264 -crf 19 -preset medium -c:a aac -b:a 192k -movflags +faststart shipmas-complete.mp4
+echo "wrote shipmas-complete.mp4 ($TOT s)"
