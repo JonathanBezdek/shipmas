@@ -25,16 +25,22 @@ Read `references/design-system.md` the first time you load this skill in a sessi
      most user-visible effect is the story; an optional flag, a test run or a refactor detail is not.
 2. **Choose the scenes.** The arc is hook, mechanism, proof, mark. Pick four or five scenes:
 
-   | Beat      | Length   | Kinds                                      |
-   | --------- | -------- | ------------------------------------------ |
-   | Hook      | 2 to 3 s | `headline` (words that build)              |
-   | Mechanism | 3 to 5 s | `terminal`, `command`, `pipeline`, `split` |
-   | Proof     | 2 to 4 s | `pr` (the card going from open to merged)  |
-   | Mark      | 2 to 3 s | `end` (the repo name, `owner/repo#number`) |
+   | Beat      | Length   | Kinds                                                                 |
+   | --------- | -------- | --------------------------------------------------------------------- |
+   | Hook      | 2 to 3 s | `headline` (words that build), or `split` with a picture on the right |
+   | Mechanism | 3 to 5 s | `diff`, `files`, `flow`, `terminal`, `command`, `pipeline`, `split`   |
+   | Proof     | 2 to 4 s | `pr` (the card going from open to merged)                             |
+   | Mark      | 2 to 3 s | `end` (the repo name, `owner/repo#number`)                            |
 
-   A PR without a command to show skips the terminal; a config change can be a `command` with the line
-   that changed. Use `split` (title left, a smaller `pr`, `terminal`, `command` or `pipeline` right) only
-   when the whole clip is in that shape.
+   **Show, don't just say.** A clip is a picture with a few words, not words on black. At most one scene
+   of a launch clip is a plain `headline` (usually the hook); every other scene has something on screen
+   that moves and comes from the PR: the lines that changed (`diff`), the files and their +/− (`files`),
+   how the pieces connect (`flow`), the command (`terminal`, `command`) or the PR card (`pr`). Put the
+   words in the `caption`. Every scene already drifts in slowly (`push`); leave it on.
+
+   A PR without a command to show skips the terminal; a config change can be a `diff` with the lines that
+   changed. Use `split` (title left, at most five words; a smaller `pr`, `flow`, `terminal`, `command` or
+   `pipeline` right) when a title and a picture belong together. A `diff` or `files` goes full screen.
 
 3. **Write the script** (the `render_clip` input). Times are seconds from the start of the clip for each
    scene's `at`; times inside a scene (title entries, terminal lines, `mergeAt`, `typeAt`) count from the
@@ -53,10 +59,11 @@ The morning recap shows several pull requests in one clip, with `format: "recap"
 
 - **Open** (2 to 3 s): a `headline` with the count, e.g. "Shipped yesterday" with the sub-line
   `"{0>4} pull requests merged"`. One repo, or several: say which only if it fits in six words.
-- **One beat per pull request** (2 to 4 s each, at most five): a `headline` whose title is the change in
-  plain words, captioned with `owner/repo#number`, or a `pr` card going to merged when the PR has
-  reviewers or checks worth showing. A `terminal` or `command` only when the PR adds one. Order them
-  by what matters most to people, not by merge time.
+- **One beat per pull request** (2 to 4 s each, at most five): a picture of that PR with the change in
+  plain words as the caption: a full-screen `diff`, `files`, `flow` or `pr` card. A `split` (the change as
+  the title, at most five words, with a `flow` or `pr` on the right) works too; a `diff` or `files` is too
+  small to read in a split. Never a run of plain headlines: the open is the only plain `headline` in a
+  recap. Order the beats by what matters most to people, not by merge time.
 - **More** (optional, 2 s): if more than five merged, a `headline` such as "And 3 more fixes".
 - **End card**: the repo name when every PR is in one repo, otherwise the owner (for example
   `jonathanbezdek`); `url` is left out or names the window ("Dec 9 to Dec 10").
@@ -97,7 +104,11 @@ These are the ways a clip most often fails a viewer. Check the script against th
 - **Leave room.** A pipeline or feed keeps clear of the caption: at most four rows when there's a caption.
   The pipeline is the kind that most often breaks: keep its step names and item labels to 10 characters
   or fewer (no paths like `slack/shipmas`), at most four steps, and no zoom. When the mechanism is a
-  sequence of tool names, a `terminal` or a `headline` with build-up words usually reads better.
+  sequence of steps or services, a `flow` reads better (labels of up to 14 characters).
+- **Real pictures.** A `diff` copies lines from the patch `read_pull_request` returned (at most 60
+  characters, a few lines that show the change, not imports). A `files` scene uses the files, additions
+  and deletions it returned; set `total`, `additions` and `deletions` from the PR when it shows fewer rows.
+  A `flow` names only parts the PR names.
 - **Recap:** every PR scene says what changed for people, not the PR's title verbatim. Show every PR you
   picked, including ones about shipmas itself.
 
@@ -114,6 +125,7 @@ These are the ways a clip most often fails a viewer. Check the script against th
 Check each still. A still that fails one line gets fixed before the video render.
 
 - One idea on screen; the title or caption is at most six words.
+- There is a picture, not only words: at most one plain `headline` scene in the clip.
 - Nothing is cut off at an edge, overlaps, or wraps onto a second line by accident.
 - Every typed line is finished and every number has landed (the still is taken just before the cut).
 - Text is readable at phone size: nothing tiny, nothing crowded into a corner.

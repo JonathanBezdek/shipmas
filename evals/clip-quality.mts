@@ -150,7 +150,7 @@ async function judge(
         content: [
           {
             type: "text",
-            text: `You judge a short silent launch clip${c.format === "recap" ? " (a daily recap; 24 PRs merged in total, the five below are the ones it shows)" : ""} made from pull request data. Score it 1 to 10 on: faithful to the PR (no invented facts), clear single idea per scene, copy rules (at most six words, plain, no hype), visual quality of the stills (nothing cut off, readable, not crowded, not empty), and whether a teammate would understand what shipped. Be strict; 10 is rare. Answer JSON {"score": n, "issues": ["..."]}.\n\nPR data:\n${JSON.stringify(prs).slice(0, 60000)}\n\nScript:\n${JSON.stringify(script)}\n\nStills, one per scene just before its cut:`,
+            text: `You judge a short silent launch clip${c.format === "recap" ? " (a daily recap; 24 PRs merged in total, the five below are the ones it shows)" : ""} made from pull request data. Score it 1 to 10 on: faithful to the PR (no invented facts), clear single idea per scene, copy rules (at most six words, plain, no hype), visual quality of the stills (nothing cut off, readable, not crowded, not empty; there is a picture with motion in most scenes, not just words on black), and whether a teammate would understand what shipped. Be strict; 10 is rare. Answer JSON {"score": n, "issues": ["..."]}.\n\nPR data:\n${JSON.stringify(prs).slice(0, 60000)}\n\nScript:\n${JSON.stringify(script)}\n\nStills, one per scene just before its cut:`,
           },
           ...stills.map((p) => ({
             type: "image" as const,

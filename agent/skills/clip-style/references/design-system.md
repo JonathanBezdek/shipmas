@@ -19,24 +19,29 @@ colours.
 6. **One idea per scene, 2 to 5 seconds.** Captions and titles are at most six words.
 7. **Text builds, it never flies.** Headlines grow word by word ("Uploads" → "Uploads retry now"); a new
    word fades in from a 10 px blur in 0.45 s. Numbers count up. Commands are typed with a block cursor.
-8. **Motion explains a state change.** Things appear (fade, ease-out), the PR goes from open to merged, a
-   pipeline fills. No bounce, parallax, camera moves or spinning. Scene changes are cuts or 0.12 s fades.
+8. **Something always moves, and motion explains.** Things appear (fade, ease-out), the PR goes from open
+   to merged, a pipeline fills, diff lines come in, bars grow, a dot runs along a flow. Every scene drifts
+   in slowly (a 4 % push-in over the scene). No bounce, parallax or spinning. Scene changes are cuts or
+   0.12 s fades.
 9. **Scale, then mechanism, then proof.** Open on what changed, show how, end on the merge and the repo.
 10. **End on the mark.** The last 2 to 3 s are the repo name alone, with `owner/repo#number` under it in
     spaced mono.
 
 ## Layouts (1920 x 1080)
 
-| Layout                     | Kind       | Geometry                                                                  |
-| -------------------------- | ---------- | ------------------------------------------------------------------------- |
-| Centred headline           | `headline` | title 80 px (120 px with `size: "big"`), optional counting sub-line 66 px |
-| Left title, right vignette | `split`    | title 92 px at x 154; the child kind scaled 0.5 into a box from x 900     |
-| Full card with a caption   | `pr`       | card 1810 x 900 at (55, 30); caption mono 60 px centred at y 960          |
-| Terminal                   | `terminal` | mono 44 px, 70 px lines at x 184, up to 7 lines of 60 characters          |
-| Install line               | `command`  | mono 88 px at x 250, up to 40 characters                                  |
-| Pipeline                   | `pipeline` | step labels mono, rows 104 px apart, a chip lands at the end of each row  |
-| Feed                       | `feed`     | rows push in from the top, newest highlighted                             |
-| End card                   | `end`      | the word 120 px, centred; the mono line 24 px with 0.3 em tracking        |
+| Layout                     | Kind       | Geometry                                                                   |
+| -------------------------- | ---------- | -------------------------------------------------------------------------- |
+| Centred headline           | `headline` | title 80 px (120 px with `size: "big"`), optional counting sub-line 66 px  |
+| Left title, right vignette | `split`    | title 92 px at x 154; the child kind scaled 0.5 into a box from x 900      |
+| Full card with a caption   | `pr`       | card 1810 x 900 at (55, 30); caption mono 60 px centred at y 960           |
+| Terminal                   | `terminal` | mono 44 px, 70 px lines at x 184, up to 7 lines of 60 characters           |
+| Install line               | `command`  | mono 88 px at x 250, up to 40 characters                                   |
+| Pipeline                   | `pipeline` | step labels mono, rows 104 px apart, a chip lands at the end of each row   |
+| Feed                       | `feed`     | rows push in from the top, newest highlighted                              |
+| Changed files              | `files`    | up to 6 rows, mono 46 px, +/− count up, bars grow; centred at y 480        |
+| Diff                       | `diff`     | up to 10 patch lines, mono 42 px, added lines tinted, in a 1600 px frame   |
+| Flow                       | `flow`     | 2 to 5 boxes in a row, wires draw in, a dot runs along and lights each box |
+| End card                   | `end`      | the word 120 px, centred; the mono line 24 px with 0.3 em tracking         |
 
 ## Field reference
 
@@ -47,9 +52,16 @@ colours.
 - `terminal`: `lines` of `{at, cmd}` (typed after `$`) or `{at, out}` (printed), optional `cps` (22).
 - `command`: `text`, optional `typeAt`, `cps` (14), `size`.
 - `pipeline`: `steps` (2 to 6 labels), `items` of `{label, chip, at, dur}`.
-- `split`: `title`, `child` (a `pr`, `terminal`, `command` or `pipeline` without `at`/`dur`).
+- `files`: `files` of `{file, additions, deletions}` (1 to 6), optional `total`, `additions`, `deletions`
+  (the PR's totals), `focus` (row index to lift).
+- `diff`: `file`, `lines` (2 to 10, each starting with `+`, `-` or a space, at most 60 characters),
+  optional `label` (e.g. `"+42 −3"`).
+- `flow`: `nodes` of `{label, sub}` (2 to 5; label up to 14 characters, sub up to 18, mono).
+- `split`: `title`, `child` (a `pr`, `terminal`, `command`, `pipeline`, `files`, `diff` or `flow` without
+  `at`/`dur`).
 - `end`: `word` (the repo), `url` (`owner/repo#number`), optional `logo` (`shipmas`, only for clips about shipmas itself; the lockup is 120 px tall and picks its dark or light version from the skin).
-- Every scene: `at`, `dur`, optional `caption` (string or `[{at, text}]`).
+- Every scene: `at`, `dur`, optional `caption` (string or `[{at, text}]`), optional `push` (default 1.04,
+  1 holds still) and `pushAt` (`[x, y]`, default `[960, 470]`).
 
 ## Timing that reads
 
