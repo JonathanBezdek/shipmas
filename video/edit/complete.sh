@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 # Background music: quiet under the talk, louder from the demo card on, fading out at the end.
 # Pass the music file as the first argument (it is not in the repo).
 MUSIC=${1:?usage: complete.sh <music file>}
-BED=0.12 LOUD=0.62 RISE=0.8 FADE=2.5
+BED=0.07 LOUD=0.62 RISE=0.8 FADE=2.5
 END=3.2 CARD=2.4 F=0.4 X=0.3
 DEMO_FILE=../demo/recap-dec-10.mp4
 DEMO=$(python3 -c "print(round($(ffprobe -v error -show_entries format=duration -of csv=p=0 $DEMO_FILE) - 2.8, 3))")  # minus its end card
