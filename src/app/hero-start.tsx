@@ -1,20 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { SETUP_PROMPT } from "@/lib/agent-docs";
 
 // One copy box: a prompt that has a coding agent set shipmas up (the box shows its first words), and an
 // arrow that scrolls down to How it works.
-
-const SETUP_PROMPT = `Set up shipmas for my team: an eve agent on Vercel that turns merged pull requests into short launch clips in Slack, asks before posting them to our launch channel, and posts one recap clip of everything merged every morning.
-
-Use the shipmas-setup skill in .claude/skills/shipmas-setup of the shipmas code and work through it in order:
-1. Deploy the project to Vercel and connect a public Blob store.
-2. Connect GitHub with the Vercel Connect connector github/shipmas (triggers to /eve/v1/github), install its app on the repos to watch, and set SHIPMAS_ALLOWED_OWNERS.
-3. Connect Slack with slack/shipmas (triggers to /eve/v1/slack) in the workspace that has our launch channel, and check that the connector's workspace ID and trigger destination are right.
-4. Have me invite @shipmas to the launch channel, then set SHIPMAS_LAUNCH_CHANNEL and SHIPMAS_LAUNCH_CHANNEL_NAME and redeploy.
-5. Make a first clip with "@shipmas clip owner/repo#123" and run the daily recap schedule once.
-
-Check every step before the next one, and tell me exactly what to click when a step needs my browser.`;
 
 export function HeroStart() {
   const [copied, setCopied] = useState(false);

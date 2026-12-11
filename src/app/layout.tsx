@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
+import { TAGLINE } from "@/lib/agent-docs";
 import "./globals.css";
 
-const description = "Merge a pull request, get a launch clip in Slack.";
+const description = TAGLINE;
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://shipmas.dev"),
-  title: "shipmas",
+  title: "shipmas: launch clips from merged pull requests, in Slack",
   description,
+  keywords: ["launch clip", "pull request", "Slack"],
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "48x48" },
