@@ -71,7 +71,7 @@ export default function Home() {
             <h1 className="max-w-4xl text-balance text-[40px] leading-[1.1] font-semibold tracking-[-0.04em] sm:text-[64px] sm:leading-[1.05]">
               Merge a PR, get a launch clip
             </h1>
-            <p className="max-w-xl text-lg text-muted sm:text-xl">
+            <p className="max-w-xl text-lg text-muted">
               A short video of every merged pull request, posted to Slack.
             </p>
             <div className="mt-4">
@@ -106,9 +106,11 @@ export default function Home() {
                   key={step.title}
                   className="grid grid-cols-[2rem_1fr] gap-x-2 border-t border-border py-5"
                 >
-                  <span className="font-mono text-sm text-muted">{i + 1}</span>
+                  <span className="text-sm text-muted tabular-nums">
+                    {i + 1}
+                  </span>
                   <div className="flex flex-col gap-1">
-                    <h3 className="font-medium">{step.title}</h3>
+                    <h3 className="font-semibold">{step.title}</h3>
                     <p className="text-muted">{step.body}</p>
                   </div>
                 </li>
