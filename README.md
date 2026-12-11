@@ -45,7 +45,11 @@ npm run dev          # website and agent
 npx eve              # talk to the agent in the terminal
 npx eve eval         # evals/: a merge renders, publishes and stops at the approval
 npm test             # tests/: Markdown negotiation, the Markdown 404, llms.txt, JSON-LD
+npm run insights     # slowest recent dev requests (Request Insights), with `npm run dev` running
+npm run analyze      # what is in the bundles, per route
 ```
+
+`next dev` and `next build` need **Go 1.24+** on `PATH` (or `TURBOPACK_GO`): `/advent.svg`, today's advent door on the homepage, is a Go Route Handler (`src/app/advent.svg/route.go`, tests with `go test route.go route_test.go`). `.mcp.json` adds `next-devtools-mcp`, so a coding agent can call `get_request_insights` on the running dev server and be asked for the slowest requests.
 
 ### For agents
 

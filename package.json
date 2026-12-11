@@ -6,6 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "analyze": "next analyze",
+    "insights": "TURBOPACK=1 next experimental-request-insights list --limit 20",
     "lint": "eslint",
     "test": "node --import ./tests/setup.mjs --test tests/*.test.ts",
     "format": "prettier --write .",

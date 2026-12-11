@@ -67,22 +67,20 @@ export default function Home() {
     <>
       <header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-6">
-          {/* eslint-disable-next-line @next/next/no-img-element -- static SVG logo */}
-          <img
-            src="/brand/shipmas-lockup-light.svg"
-            alt="shipmas"
-            width={124}
-            height={24}
-            className="h-6 w-auto dark:hidden"
-          />
-          {/* eslint-disable-next-line @next/next/no-img-element -- static SVG logo */}
-          <img
-            src="/brand/shipmas-lockup-dark.svg"
-            alt="shipmas"
-            width={124}
-            height={24}
-            className="hidden h-6 w-auto dark:block"
-          />
+          {/* One logo per colour scheme; <picture> downloads only the one it shows. */}
+          <picture>
+            <source
+              srcSet="/brand/shipmas-lockup-dark.svg"
+              media="(prefers-color-scheme: dark)"
+            />
+            <img
+              src="/brand/shipmas-lockup-light.svg"
+              alt="shipmas"
+              width={124}
+              height={24}
+              className="h-6 w-auto"
+            />
+          </picture>
           <nav className="flex items-center gap-6 text-sm text-muted">
             <a className="hover:text-foreground" href="#how-it-works">
               How it works
@@ -110,6 +108,13 @@ export default function Home() {
                 </svg>
               ),
             )}
+            {/* eslint-disable-next-line @next/next/no-img-element -- drawn per request by a Go Route Handler */}
+            <img
+              src="/advent.svg"
+              alt="Today's door of the shipmas advent calendar"
+              height={28}
+              className="h-7 w-auto"
+            />
             <h1 className="max-w-4xl text-balance text-[40px] leading-[1.1] font-semibold tracking-[-0.04em] sm:text-[64px] sm:leading-[1.05]">
               Merge a PR, get a launch clip
             </h1>
