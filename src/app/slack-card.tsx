@@ -2,110 +2,97 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// A Slack thread in #launches, shown on the landing page: someone asks for a clip, shipmas picks it up (🎅),
-// watches the PR, posts the clip after the merge, and the request gets its 🎁 once the clip is posted.
-// The messages come in one after another when the card scrolls into view; with reduced motion they're all there.
+// A Slack thread drawn in the site's own tokens, for the steps of "How it works". Each message (and each
+// reaction) has a step; once the card scrolls into view they come in one after another. With reduced
+// motion everything is there from the start.
 
-type Message = {
-  who: "person" | "shipmas" | "teammate";
+export type Reaction = { emoji: string; count?: number; step: number };
+
+export type ThreadMessage = {
+  who: "shipmas" | "person";
   name: string;
   time: string;
+  step: number;
   body: React.ReactNode;
-  reactions?: { emoji: string; at: number }[];
+  reactions?: Reaction[];
 };
 
-const Mention = ({ children }: { children: React.ReactNode }) => (
-  <span className="rounded bg-[#1d9bd1]/15 px-0.5 text-[#1d9bd1]">
-    {children}
-  </span>
-);
+const STEP = 0.8;
+const delay = (step: number) => ({ animationDelay: `${step * STEP}s` });
 
-const MESSAGES: Message[] = [
-  {
-    who: "person",
-    name: "Alex",
-    time: "9:14 AM",
-    body: (
-      <>
-        <Mention>@shipmas</Mention> clip acme/app#482 when it merges
-      </>
-    ),
-    reactions: [
-      { emoji: "🎅", at: 1 },
-      { emoji: "🎁", at: 4 },
-    ],
-  },
-  {
-    who: "shipmas",
-    name: "shipmas",
-    time: "9:14 AM",
-    body: (
-      <>
-        PR #482 (&ldquo;Faster cold starts&rdquo;) is still open, so I&rsquo;m
-        watching it. When it merges I&rsquo;ll make the clip and ask you before
-        anything is posted.
-      </>
-    ),
-  },
-  {
-    who: "shipmas",
-    name: "shipmas",
-    time: "11:02 AM",
-    body: (
-      <div className="flex flex-col gap-2">
-        <span>Merged. Here&rsquo;s the clip for acme/app#482:</span>
-        {/* eslint-disable-next-line @next/next/no-img-element -- static poster */}
-        <img
-          src="/example-clip-poster.jpg"
-          alt="The first frame of a launch clip"
-          className="aspect-video w-full max-w-sm rounded-md border border-white/10 object-cover"
-        />
-        <span className="text-white/60">Post this clip to #launches?</span>
-        <div className="flex gap-2">
-          <span className="rounded border border-[#2bac76] bg-[#2bac76] px-3 py-1 text-sm font-medium text-white">
-            Approve
-          </span>
-          <span className="rounded border border-white/20 px-3 py-1 text-sm font-medium">
-            Deny
-          </span>
-        </div>
-      </div>
-    ),
-  },
-  {
-    who: "teammate",
-    name: "Sam",
-    time: "11:05 AM",
-    body: <>Approved. That one goes in the changelog too 🎄</>,
-  },
-];
+export function Mention({ children }: { children: React.ReactNode }) {
+  return <span className="text-accent">{children}</span>;
+}
 
-function Avatar({ who, name }: { who: Message["who"]; name: string }) {
+export function ClipFile({
+  name,
+  poster,
+  alt,
+}: {
+  name: string;
+  poster: string;
+  alt: string;
+}) {
+  return (
+    <div className="mt-1 flex max-w-xs flex-col overflow-hidden rounded-md border border-border">
+      {/* eslint-disable-next-line @next/next/no-img-element -- static poster */}
+      <img
+        src={poster}
+        alt={alt}
+        className="aspect-video w-full bg-black object-cover"
+      />
+      <span className="border-t border-border px-2.5 py-1.5 font-mono text-xs text-muted">
+        {name}
+      </span>
+    </div>
+  );
+}
+
+/** Approve and Deny; with `pressed`, Approve gets pressed at that step. */
+export function Buttons({ pressed }: { pressed?: number }) {
+  return (
+    <div className="mt-1.5 flex gap-2">
+      <span
+        className={`rounded-md border border-border px-3 py-1 text-xs font-medium ${pressed === undefined ? "" : "slack-press"}`}
+        style={pressed === undefined ? undefined : delay(pressed)}
+      >
+        Approve
+      </span>
+      <span className="rounded-md border border-border px-3 py-1 text-xs font-medium">
+        Deny
+      </span>
+    </div>
+  );
+}
+
+function Avatar({ who, name }: { who: ThreadMessage["who"]; name: string }) {
   if (who === "shipmas") {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- static app icon
       <img
         src="/icon-192.png"
         alt=""
-        className="size-9 shrink-0 rounded-md bg-black"
+        className="size-7 shrink-0 rounded-md bg-black"
       />
     );
   }
-  const bg = who === "person" ? "bg-[#3291ff]" : "bg-[#8e4ec6]";
   return (
     <span
       aria-hidden
-      className={`flex size-9 shrink-0 items-center justify-center rounded-md text-sm font-semibold text-white ${bg}`}
+      className="flex size-7 shrink-0 items-center justify-center rounded-md bg-foreground/10 text-xs font-medium"
     >
       {name[0]}
     </span>
   );
 }
 
-/** Seconds between messages, and when the n-th step of the thread shows. */
-const STEP = 0.9;
-
-export function SlackCard() {
+export function SlackThread({
+  channel,
+  messages,
+}: {
+  channel: string;
+  messages: ThreadMessage[];
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [play, setPlay] = useState(false);
 
@@ -119,7 +106,7 @@ export function SlackCard() {
           io.disconnect();
         }
       },
-      { threshold: 0.35 },
+      { threshold: 0.4 },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -129,41 +116,36 @@ export function SlackCard() {
     <div
       ref={ref}
       data-play={play || undefined}
-      className="slack-card overflow-hidden rounded-xl border border-white/10 bg-[#1a1d21] text-[15px] leading-relaxed text-[#d1d2d3]"
+      className="slack-card flex flex-col rounded-lg border border-border text-sm"
     >
-      <div className="flex items-center gap-2 border-b border-white/10 px-5 py-3.5">
-        <SlackMark />
-        <span className="text-white/50">#</span>
-        <span className="font-medium text-white">launches</span>
+      <div className="flex items-baseline gap-2 border-b border-border px-4 py-2.5">
+        <span className="font-medium">Thread</span>
+        <span className="font-mono text-xs text-muted">{channel}</span>
       </div>
-      <ol className="flex flex-col gap-4 px-5 py-5">
-        {MESSAGES.map((m, i) => (
-          <li
-            key={i}
-            className="slack-msg flex gap-3"
-            style={{ animationDelay: `${i * STEP}s` }}
-          >
+      <ol className="flex flex-col gap-4 p-4">
+        {messages.map((m, i) => (
+          <li key={i} className="slack-msg flex gap-2.5" style={delay(m.step)}>
             <Avatar who={m.who} name={m.name} />
-            <div className="flex min-w-0 flex-col gap-0.5">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <div className="flex items-baseline gap-2">
-                <span className="font-semibold text-white">{m.name}</span>
+                <span className="font-medium">{m.name}</span>
                 {m.who === "shipmas" && (
-                  <span className="rounded bg-white/10 px-1 text-[11px] font-medium tracking-wide text-white/60">
-                    AGENT
+                  <span className="rounded border border-border px-1 font-mono text-[10px] uppercase text-muted">
+                    App
                   </span>
                 )}
-                <span className="text-xs text-white/40">{m.time}</span>
+                <span className="text-xs text-muted">{m.time}</span>
               </div>
-              <div>{m.body}</div>
+              <div className="leading-relaxed">{m.body}</div>
               {m.reactions && (
                 <div className="mt-1 flex gap-1.5">
                   {m.reactions.map((r) => (
                     <span
                       key={r.emoji}
-                      className="slack-reaction flex items-center gap-1 rounded-full border border-[#1d9bd1]/60 bg-[#1d9bd1]/10 px-2 py-0.5 text-xs text-white/80"
-                      style={{ animationDelay: `${r.at * STEP + 0.3}s` }}
+                      className="slack-reaction rounded-full border border-border px-2 py-0.5 text-xs"
+                      style={delay(r.step)}
                     >
-                      <span className="text-sm">{r.emoji}</span>1
+                      {r.emoji} {r.count ?? 1}
                     </span>
                   ))}
                 </div>
@@ -173,28 +155,5 @@ export function SlackCard() {
         ))}
       </ol>
     </div>
-  );
-}
-
-function SlackMark() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-4" aria-hidden>
-      <path
-        fill="#E01E5A"
-        d="M5.04 15.16a2.53 2.53 0 0 1-2.52 2.53A2.53 2.53 0 0 1 0 15.16a2.53 2.53 0 0 1 2.52-2.52h2.52zm1.27 0a2.53 2.53 0 0 1 2.52-2.52 2.53 2.53 0 0 1 2.52 2.52v6.32A2.53 2.53 0 0 1 8.83 24a2.53 2.53 0 0 1-2.52-2.52z"
-      />
-      <path
-        fill="#36C5F0"
-        d="M8.83 5.04a2.53 2.53 0 0 1-2.52-2.52A2.53 2.53 0 0 1 8.83 0a2.53 2.53 0 0 1 2.52 2.52v2.52zm0 1.27a2.53 2.53 0 0 1 2.52 2.52 2.53 2.53 0 0 1-2.52 2.52H2.52A2.53 2.53 0 0 1 0 8.83a2.53 2.53 0 0 1 2.52-2.52z"
-      />
-      <path
-        fill="#2EB67D"
-        d="M18.96 8.83a2.53 2.53 0 0 1 2.52-2.52A2.53 2.53 0 0 1 24 8.83a2.53 2.53 0 0 1-2.52 2.52h-2.52zm-1.27 0a2.53 2.53 0 0 1-2.52 2.52 2.53 2.53 0 0 1-2.52-2.52V2.52A2.53 2.53 0 0 1 15.17 0a2.53 2.53 0 0 1 2.52 2.52z"
-      />
-      <path
-        fill="#ECB22E"
-        d="M15.17 18.96a2.53 2.53 0 0 1 2.52 2.52A2.53 2.53 0 0 1 15.17 24a2.53 2.53 0 0 1-2.52-2.52v-2.52zm0-1.27a2.53 2.53 0 0 1-2.52-2.52 2.53 2.53 0 0 1 2.52-2.52h6.31A2.53 2.53 0 0 1 24 15.17a2.53 2.53 0 0 1-2.52 2.52z"
-      />
-    </svg>
   );
 }

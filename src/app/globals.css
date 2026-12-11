@@ -35,7 +35,8 @@ body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
-/* The Slack card on the landing page: messages and reactions come in one after another once in view. */
+/* The Slack threads in "How it works": messages and reactions come in one after another once in view,
+   and Approve gets pressed. */
 .slack-card .slack-msg,
 .slack-card .slack-reaction {
   opacity: 0;
@@ -44,7 +45,7 @@ body {
   animation: slack-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .slack-card[data-play] .slack-reaction {
-  animation: slack-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation: slack-pop 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 @keyframes slack-in {
   from {
@@ -56,10 +57,20 @@ body {
     transform: none;
   }
 }
+.slack-card[data-play] .slack-press {
+  animation: slack-press 0.3s ease-out both;
+}
+@keyframes slack-press {
+  to {
+    background: var(--foreground);
+    color: var(--background);
+    border-color: var(--foreground);
+  }
+}
 @keyframes slack-pop {
   from {
     opacity: 0;
-    transform: scale(0.4);
+    transform: scale(0.6);
   }
   to {
     opacity: 1;
@@ -71,5 +82,9 @@ body {
   .slack-card .slack-reaction {
     opacity: 1;
     animation: none !important;
+  }
+  .slack-card .slack-press {
+    background: var(--foreground);
+    color: var(--background);
   }
 }
