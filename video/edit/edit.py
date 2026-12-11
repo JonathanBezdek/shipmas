@@ -26,7 +26,7 @@ KEEP = [
     [(0.0, 14.39)],
     [(0.55, 12.61), (16.76, 18.89)],  # drops "I think it's a fun way to communicate" and a false start
     [(1.37, 6.38)],  # drops the first "Setting it up"
-    [(2.04, 11.28), (11.86, 15.8)],  # drops the first "So you can easily customize"
+    [(2.04, 11.28), (11.86, 16.05)],  # drops the first "So you can easily customize"
 ]
 
 # Subtitles: (take, from, to, text), source times. Long lines are split into chunks of up to 6 words.
@@ -47,7 +47,7 @@ SUBS = [
     (3, 4.0, 7.64, "For this challenge, I kept it close to the Vercel design system"),
     (3, 8.0, 11.28, "and used the Geist Pixel font a lot, which I really like."),
     (3, 11.9, 13.6, "So go to shipmas.dev"),
-    (3, 13.6, 15.8, "and outship everyone during the holidays."),
+    (3, 13.6, 16.05, "and outship everyone during the holidays."),
 ]
 
 # Icons over the picture: a translucent box at the top left, each icon appearing on the word it stands
@@ -66,7 +66,7 @@ PANELS = [
     (3, 2.9, 3.95, [(3.0, "palette")]),  # customize
     (3, 6.1, 7.64, [(6.2, "pen")]),  # design system
     (3, 8.4, 11.28, [(8.5, "aa")]),  # Geist Pixel font
-    (3, 12.6, 15.8, [(12.7, "globe"), (14.0, "rocket")]),  # shipmas.dev, outship
+    (3, 12.6, 16.05, [(12.7, "globe"), (14.0, "rocket")]),  # shipmas.dev, outship
 ]
 END_CARD, END_SECONDS = "10-end-card", 3.2
 
@@ -213,8 +213,9 @@ for i, (t, a, b) in enumerate(segs):
     fc.append(f"[{t}:v]trim={a:.3f}:{b:.3f},setpts=PTS-STARTPTS,transpose=2,scale=1920:1080,fps=30,"
               f"eq=gamma=1.12:saturation=1.05,format=yuv420p[v{i}]")
     fd = min(0.02, (b - a) / 4)
+    fo = 0.2 if i == len(segs) - 1 else fd  # the last word fades out instead of stopping hard
     fc.append(f"[{t}:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,"
-              f"afade=t=in:d={fd:.3f},afade=t=out:st={b - a - fd:.3f}:d={fd:.3f}[a{i}]")
+              f"afade=t=in:d={fd:.3f},afade=t=out:st={b - a - fo:.3f}:d={fo:.3f}[a{i}]")
     labels.append(f"[v{i}][a{i}]")
 # The end card after the last word, with silence.
 args += ["-i", os.path.join(GFX, f"{END_CARD}.mp4")]
