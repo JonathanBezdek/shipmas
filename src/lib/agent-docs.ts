@@ -29,7 +29,7 @@ export function prefersMarkdown(accept: string | null | undefined): boolean {
   return markdown > 0 && markdown >= html;
 }
 
-/** The "For your agent" prompt on the homepage: has a coding agent set shipmas up. */
+/** The "Paste this into your agent" prompt on the homepage: has a coding agent set shipmas up. */
 export const SETUP_PROMPT = `Set up shipmas for my team: an eve agent on Vercel that turns merged pull requests into short launch clips in Slack, asks before posting them to our launch channel, and posts one recap clip of everything merged every morning.
 
 Use the shipmas-setup skill in .claude/skills/shipmas-setup of the shipmas code and work through it in order:
@@ -62,7 +62,7 @@ For you, in any Slack channel where @shipmas is invited:
 @shipmas clip owner/repo#123
 \`\`\`
 
-For your agent: paste this into Claude Code or any coding agent with the shipmas code.
+Paste this into your agent (Claude Code or any coding agent with the shipmas code):
 
 \`\`\`
 ${SETUP_PROMPT}
@@ -132,7 +132,7 @@ An agent that runs inside the same Vercel team can reach the deployed eve agent 
 
 ## How to set it up
 
-Have a coding agent with the shipmas code run this prompt (it is also on the homepage, under "For your agent"):
+Have a coding agent with the shipmas code run this prompt (it is also on the homepage, under "Paste this into your agent"):
 
 \`\`\`
 ${SETUP_PROMPT}
