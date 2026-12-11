@@ -1,3 +1,4 @@
+import { homeJsonLd, serializeJsonLd } from "@/lib/agent-docs";
 import {
   Buttons,
   ClipFile,
@@ -160,6 +161,10 @@ const steps: {
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-24 px-6 py-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(homeJsonLd) }}
+      />
       <section className="flex flex-col gap-10">
         <div className="flex flex-col gap-8">
           <div>

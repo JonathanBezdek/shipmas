@@ -44,7 +44,18 @@ npm install
 npm run dev          # website and agent
 npx eve              # talk to the agent in the terminal
 npx eve eval         # evals/: a merge renders, publishes and stops at the approval
+npm test             # tests/: Markdown negotiation, the Markdown 404, llms.txt, JSON-LD
 ```
+
+### For agents
+
+The site answers agents as well as browsers. `src/lib/agent-docs.ts` holds what they read:
+
+- `Accept: text/markdown` on `/` returns the page as Markdown (`src/proxy.ts`), with `Vary: Accept`; an unknown path returns a Markdown 404. Browsers still get HTML.
+- `/llms.txt` says what shipmas is and when to use it; `/index.md` is the homepage as Markdown.
+- The homepage carries `SoftwareApplication` JSON-LD.
+
+A new page needs a Markdown version in `markdownPages`; `npm test` fails until it has one.
 
 The renderer runs without eve:
 
