@@ -51,7 +51,7 @@ export default function Home() {
           muted
           loop
           playsInline
-          aria-label="A shipmas clip: merge a PR, get a clip; from a Slack mention to a launch post; the files the pull request changed; the PR card going to merged."
+          aria-label="A shipmas clip: the advent intro opens December 11th, then merge a PR, get a clip; from a Slack mention to a launch post; the files the pull request changed; the PR card going to merged."
         />
       </section>
 
