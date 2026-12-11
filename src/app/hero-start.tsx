@@ -20,20 +20,25 @@ export function HeroStart() {
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <span className="text-sm text-muted">Paste this into your agent</span>
-      <div className="flex items-center gap-3">
+    <div className="flex flex-col items-center gap-3">
+      <span className="text-[13px] text-muted">Paste this into your agent</span>
+      <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={copy}
-          className="flex h-12 min-w-0 items-center gap-3 rounded-full border border-border px-5 font-mono text-sm hover:border-foreground/40"
+          className="flex h-10 min-w-0 items-center gap-3 rounded-md border border-border bg-foreground/[0.03] pr-2 pl-3 font-mono text-[13px] transition-colors hover:bg-foreground/[0.06]"
           aria-label="Copy the setup prompt"
         >
-          <span className="text-muted">&gt;</span>
           <span className="truncate">Set up shipmas for my team…</span>
-          <span className="shrink-0 text-muted">
+          <span className="grid h-7 min-w-7 shrink-0 place-items-center rounded px-1 text-muted">
             {copied ? (
-              "Copied"
+              <svg
+                viewBox="0 0 24 24"
+                className="size-4 fill-none stroke-current stroke-2"
+                aria-label="Copied"
+              >
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
             ) : (
               <svg
                 viewBox="0 0 24 24"
@@ -55,11 +60,11 @@ export function HeroStart() {
             e.preventDefault();
             target.scrollIntoView({ behavior: "smooth", block: "start" });
           }}
-          className="grid size-12 shrink-0 place-items-center rounded-full border border-border text-muted hover:border-foreground/40 hover:text-foreground"
+          className="grid size-10 shrink-0 place-items-center rounded-md border border-border text-muted transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
         >
           <svg
             viewBox="0 0 24 24"
-            className="size-5 fill-none stroke-current stroke-2"
+            className="size-4 fill-none stroke-current stroke-2"
             aria-hidden
           >
             <path d="M12 5v14M6 13l6 6 6-6" />
