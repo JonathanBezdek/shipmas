@@ -68,9 +68,9 @@ The morning recap shows several pull requests in one clip, with `format: "recap"
 - **End card**: the repo name when every PR is in one repo, otherwise the owner (for example
   `jonathanbezdek`); `url` is left out or names the window ("Dec 9 to Dec 10").
 
-From December 1 to 24 the video of a recap opens with the Shipmas advent intro (about 15 s: the terminal, the
-calendar, today's door and gift). `render_clip` adds it to the final video by itself; don't script it, and
-don't count it in the 30 s. The preview stills don't show it.
+From December 1 to 24 every clip's video, a single PR's and the recap's, opens with the Shipmas advent intro
+(about 15 s: the terminal, the calendar, today's door and gift). `render_clip` adds it to the final video by
+itself; don't script it, and don't count it in the 15 or 30 s. The preview stills don't show it.
 
 Keep it moving: one idea per beat, the same rules for copy and for the frame checklist as a single clip.
 
