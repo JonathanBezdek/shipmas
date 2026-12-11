@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds shipmas-complete.mp4 from shipmas-final.mp4 (edit.py): the talk, a fade to the title card
-# "This is a little demo" (demo-card.mp4, from video/demo-card.json), the demo: the real daily recap of
-# December 10 (../demo/recap-dec-10.mp4, advent intro + PRs #1 to #7, without its own end card), a fade to
+# "This is a little demo" (demo-card.mp4, from video/demo-card.json), the demo: the example clip from main
+# (../demo/example-clip-main.mp4, advent intro + PR #10, without its own end card), a fade to
 # the end card (straight from ../graphics/10-end-card.mp4). Run after edit.py.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -10,8 +10,8 @@ cd "$(dirname "$0")"
 MUSIC=${1:?usage: complete.sh <music file>}
 BED=0.04 LOUD=0.62 RISE=0.8 FADE=2.5
 END=3.2 CARD=2.4 F=0.4 X=0.3
-DEMO_FILE=../demo/recap-dec-10.mp4
-DEMO=$(python3 -c "print(round($(ffprobe -v error -show_entries format=duration -of csv=p=0 $DEMO_FILE) - 2.8, 3))")  # minus its end card
+DEMO_FILE=../demo/example-clip-main.mp4  # public/example-clip.mp4 on main: advent intro + the clip of PR #10
+DEMO=28.85  # up to its own end card
 D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 shipmas-final.mp4)
 T=$(python3 -c "print(round($D - $END, 3))")                    # where the talk ends
 O2=$(python3 -c "print($T + $CARD - $X)")                         # card -> demo
