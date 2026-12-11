@@ -97,11 +97,6 @@ export function HeroStart() {
           How it works
         </a>
       </div>
-      <p className="text-sm text-muted">
-        {tab === "agent"
-          ? "Paste it into Claude Code or any coding agent with the shipmas code."
-          : "Type it in any Slack channel where @shipmas is invited."}
-      </p>
     </div>
   );
 }
