@@ -133,12 +133,9 @@ export default defineTool({
       return;
     }
 
-    // The daily recap opens with the Shipmas advent intro from December 1 to 24. It is added only to the
-    // video, so the clip's own timing, its rules and its stills stay the same.
-    const day =
-      script.format === "recap"
-        ? adventDay(new Date(), process.env.SHIPMAS_RECAP_TIMEZONE)
-        : null;
+    // Every clip opens with the Shipmas advent intro from December 1 to 24, the recap and single-PR clips
+    // alike. It is added only to the video, so the clip's own timing, its rules and its stills stay the same.
+    const day = adventDay(new Date(), process.env.SHIPMAS_RECAP_TIMEZONE);
     let videoJson = json;
     if (day) {
       videoJson = json.replace(/\.json$/, ".video.json");
