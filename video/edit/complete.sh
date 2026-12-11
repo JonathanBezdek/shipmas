@@ -11,7 +11,7 @@ MUSIC=${1:?usage: complete.sh <music file>}
 BED=0.04 LOUD=0.62 RISE=0.8 FADE=2.5
 END=3.2 CARD=2.4 F=0.4 X=0.3
 DEMO_FILE=../demo/example-clip-main.mp4  # public/example-clip.mp4 on main: advent intro + the clip of PR #10
-DEMO=28.85  # up to its own end card
+DEMO=30.40  # up to its own end card (main @ 21410eb, PR #18)
 D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 shipmas-final.mp4)
 T=$(python3 -c "print(round($D - $END, 3))")                    # where the talk ends
 O2=$(python3 -c "print($T + $CARD - $X)")                         # card -> demo
