@@ -483,7 +483,6 @@
     const mark = ctx.brand[ctx.skinName] || (logo && (logo[variant] || logo.dark || logo.light)) || `<div class="mark-word">${esc(s.word || '')}</div>`;
     box.innerHTML = `<div class="em">${mark}</div>`;
     if (s.url) box.firstChild.insertAdjacentHTML('beforeend', `<div class="mono" style="text-align:center;margin-top:${logo ? 48 : 36}px;font-size:24px;letter-spacing:.3em;color:var(--ink2)">${esc(s.url)}</div>`);
-    if (s.by) box.firstChild.insertAdjacentHTML('beforeend', `<div style="text-align:center;margin-top:20px;font-size:30px;color:var(--ink2)">${esc(s.by)}</div>`);
     el.append(box);
     const em = box.firstChild;
     return (local) => {
@@ -845,8 +844,8 @@
     };
   };
 
-  // A small diagram: boxes in a row joined by wires that draw in, then a dot runs along them and lights
-  // each box it reaches, over and over. For "this goes to that goes to that".
+  // A small diagram: boxes in a row joined by wires that draw in, then the path lights up box by box,
+  // holds, fades and runs again. For "this goes to that goes to that".
   KINDS.flow = (s, el) => {
     const nodes = (s.nodes || []).slice(0, 5);
     const n = nodes.length;
@@ -888,10 +887,6 @@
       svg.append(p, ch, hi, hch);
       return { p, ch, hi, hch, x1, x2, y, len: x2 - x1, t0: N[i].t0 + 0.2 };
     });
-    const dot = document.createElementNS(NS, 'circle');
-    dot.setAttribute('r', '9');
-    dot.setAttribute('fill', 'var(--ink)');
-    svg.append(dot);
     const built = 0.2 + n * step + 0.2;
     return (local) => {
       N.forEach((o) => {
@@ -906,13 +901,12 @@
         w.p.style.strokeDashoffset = `${w.len * (1 - v)}`;
         w.ch.style.opacity = v >= 0.98 ? 1 : 0;
       });
-      dot.style.opacity = 0;
       wires.forEach((w) => {
         w.hi.style.opacity = 0;
         w.hch.style.opacity = 0;
       });
       if (local >= built && n > 1) {
-        // One run: the pulse travels box to box and leaves the wires lit behind it, the path holds lit,
+        // One run: the path lights up box to box, wire by wire, the path holds lit,
         // then fades and the next run starts.
         const run = (n - 1) * hop, hold = 0.7, fade = 0.35, cycle = run + hold + fade;
         const u = (local - built) % cycle, head = Math.min(u / hop, n - 1);
@@ -923,11 +917,6 @@
           w.hi.style.strokeDashoffset = `${w.len * (1 - f)}`;
           w.hi.style.opacity = f > 0 ? alpha : 0;
           w.hch.style.opacity = f >= 0.98 ? alpha : 0;
-          if (f > 0 && f < 1) {
-            dot.setAttribute('cx', w.x1 + w.len * f);
-            dot.setAttribute('cy', w.y);
-            dot.style.opacity = 1;
-          }
         });
         N.forEach((o, k) => o.d.classList.toggle('on', alpha > 0.5 && head >= k - 0.05));
       }

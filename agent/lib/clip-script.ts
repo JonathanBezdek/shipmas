@@ -173,14 +173,6 @@ export const endScene = z.object({
       "Show this logo in place of the word. Only for clips about shipmas itself; never for other repos.",
     ),
   url: z.string().min(1).max(60).optional().describe("Usually owner/repo#123"),
-  by: z
-    .string()
-    .min(1)
-    .max(40)
-    .optional()
-    .describe(
-      "A small line under the url, such as who built it. Only when asked for.",
-    ),
 });
 
 /** Steps along a line per item: dots fill, a chip lands at the end. */
@@ -284,7 +276,7 @@ export const diffScene = z.object({
   lineEvery: z.number().min(0.05).max(0.6).optional(),
 });
 
-/** Boxes in a row joined by wires; a dot runs along them and lights each box. */
+/** Boxes in a row joined by wires; the path lights up box by box. */
 export const flowScene = z.object({
   kind: z.literal("flow"),
   ...base,
