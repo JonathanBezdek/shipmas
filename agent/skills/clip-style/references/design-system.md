@@ -20,7 +20,7 @@ colours.
 7. **Text builds, it never flies.** Headlines grow word by word ("Uploads" → "Uploads retry now"); a new
    word fades in from a 10 px blur in 0.45 s. Numbers count up. Commands are typed with a block cursor.
 8. **Something always moves, and motion explains.** Things appear (fade, ease-out), the PR goes from open
-   to merged, a pipeline fills, diff lines come in, bars grow, a dot runs along a flow. Every scene drifts
+   to merged, a pipeline fills, diff lines come in, bars grow, a flow lights up box by box. Every scene drifts
    in slowly (a 4 % push-in over the scene). No bounce, parallax or spinning. Scene changes are cuts or
    0.12 s fades.
 9. **Scale, then mechanism, then proof.** Open on what changed, show how, end on the merge and the repo.
@@ -40,7 +40,7 @@ colours.
 | Feed                       | `feed`     | rows push in from the top, newest highlighted                              |
 | Changed files              | `files`    | up to 6 rows, mono 46 px, +/− count up, bars grow; centred at y 480        |
 | Diff                       | `diff`     | up to 10 patch lines, mono 42 px, added lines tinted, in a 1600 px frame   |
-| Flow                       | `flow`     | 2 to 5 boxes in a row, wires draw in, a dot runs along and lights each box |
+| Flow                       | `flow`     | 2 to 5 boxes in a row, wires draw in, the path lights up box by box |
 | End card                   | `end`      | the word 120 px, centred; the mono line 24 px with 0.3 em tracking         |
 
 ## Field reference
