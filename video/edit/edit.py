@@ -4,7 +4,7 @@
 
 What it does: turns the phone takes upright into 1920 x 1080, keeps only the spoken parts listed in KEEP
 (pauses shortened, flubbed takes dropped), levels the sound, cuts to the graphics in video/graphics/ where
-PANELS says (word-timed boxes over the picture), burns in subtitles in Geist, and ends on the end card. Times are seconds in each source take,
+PANELS says (word-timed icons over the picture), burns in subtitles in Geist, and ends on the end card. Times are seconds in each source take,
 found with a speech recognizer and the loudness of the audio.
 """
 
@@ -50,22 +50,23 @@ SUBS = [
     (3, 13.6, 15.8, "and outship everyone during the holidays."),
 ]
 
-# Overlays: a translucent box at the top left, each line appearing on the word it shows. (take, from, to,
-# lines); a line is (source time it appears, style, text). Styles: t title, s sub, m mono, p Geist Pixel,
-# eve (the text, then the eve logo), logo (the SHIPMAS lockup), count (counts up to the number in the text).
+# Icons over the picture: a translucent box at the top left, each icon appearing on the word it stands
+# for (the subtitles already carry the words). (take, from, to, [(source time, icon)]); icons are
+# video/edit/icons/<name>.png, 96 px high.
 PANELS = [
-    (0, 0.7, 2.6, [(0.7, "eve", "Christmas")]),
-    (0, 5.3, 6.62, [(5.3, "count", "100+ PRs"), (6.4, "s", "a day")]),
-    (0, 8.4, 11.28, [(8.4, "t", "Teammates"), (9.1, "t", "Users"), (10.1, "t", "Customers")]),
-    (0, 12.6, 14.39, [(12.6, "t", "Everyone"), (13.0, "s", "in the loop")]),
-    (1, 1.5, 2.6, [(1.5, "logo", "")]),
-    (1, 2.6, 7.6, [(2.6, "t", "Every morning"), (4.9, "s", "everything merged the day before"), (6.9, "s", "→ one video")]),
-    (1, 8.5, 12.61, [(8.5, "t", "Posted in Slack"), (11.8, "s", "Share it on X")]),
-    (2, 2.9, 6.38, [(2.9, "s", "Point your agent at"), (3.6, "m", "github.com/JonathanBezdek/shipmas"), (5.0, "m", "/shipmas-setup"), (6.0, "s", "✓ that's it")]),
-    (3, 2.9, 3.95, [(2.9, "t", "Make it yours")]),
-    (3, 6.1, 7.64, [(6.1, "t", "Vercel design system")]),
-    (3, 8.4, 11.28, [(8.4, "p", "Geist Pixel")]),
-    (3, 12.6, 15.8, [(12.6, "t", "shipmas.dev"), (14.0, "s", "Outship everyone")]),
+    (0, 0.7, 2.6, [(0.7, "tree"), (1.3, "eve")]),  # "Christmas Eve"
+    (0, 3.45, 4.45, [(3.5, "rocket")]),  # "ship a lot"
+    (0, 5.3, 6.62, [(5.3, "pr"), (5.6, "pr"), (5.9, "pr")]),  # "hundreds of PRs"
+    (0, 8.4, 11.28, [(8.4, "users"), (9.1, "smartphone"), (10.1, "store")]),  # teammates, users, customers
+    (0, 12.9, 14.39, [(13.0, "loop")]),  # "in the loop"
+    (1, 1.5, 2.5, [(1.5, "gift")]),  # "Shipmas"
+    (1, 2.6, 7.6, [(2.6, "sunrise"), (4.9, "merge"), (7.0, "clapper")]),  # morning, merged, video
+    (1, 8.5, 12.61, [(8.6, "slack"), (11.9, "x")]),  # Slack, X
+    (2, 3.1, 6.38, [(3.2, "bot"), (3.7, "github"), (5.2, "wrench"), (5.8, "check")]),  # agent, repo, skill, that's it
+    (3, 2.9, 3.95, [(3.0, "palette")]),  # customize
+    (3, 6.1, 7.64, [(6.2, "pen")]),  # design system
+    (3, 8.4, 11.28, [(8.5, "aa")]),  # Geist Pixel font
+    (3, 12.6, 15.8, [(12.7, "globe"), (14.0, "rocket")]),  # shipmas.dev, outship
 ]
 END_CARD, END_SECONDS = "10-end-card", 3.2
 
@@ -169,84 +170,30 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         f.write(f"Dialogue: 0,{ts(s)},{ts(e)},Sub,,0,0,0,,{text}\n")
 
 
-# The overlay boxes, drawn by libass in the same subtitle file.
-from fontTools.ttLib import TTFont
+# The boxes, drawn by libass in the same subtitle file; the icons go on top as PNG overlays.
+from PIL import Image
+
+BX, BY, PAD, GAP, ICON_H = 72, 72, 26, 22, 96
+icon_shows = []  # (icon, out start, out end, x, y)
 
 
-def measurer(path):
-    f = TTFont(path)
-    cmap, hmtx, upm = f.getBestCmap(), f["hmtx"], f["head"].unitsPerEm
-    return lambda text, size: sum(hmtx[cmap.get(ord(c), cmap[32])][0] for c in text) * size / upm
-
-
-G = measurer(os.path.join(FONT_DIR, "Geist-SemiBold.ttf"))
-M = measurer(os.path.join(FONT_DIR, "GeistMono-Medium.ttf"))
-P = measurer(os.path.join(FONT_DIR, "GeistPixel-Square.ttf"))
-# style: (font, em size in px, colour, measure, line height, libass size factor: (winAscent + winDescent) / em)
-FONTS = {"t": ("Geist", 64, "&H00EDEDED&", G, 90, 1.35),
-         "count": ("Geist", 88, "&H00EDEDED&", G, 104, 1.35),
-         "eve": ("Geist", 64, "&H00EDEDED&", G, 80, 1.35),
-         "s": ("Geist", 40, "&H00A1A1A1&", G, 60, 1.35),
-         "m": ("Geist Mono", 32, "&H00EDEDED&", M, 52, 1.482),
-         "p": ("Geist Pixel Square", 80, "&H00EDEDED&", P, 96, 1.482),
-         "logo": (None, 0, "", None, 100, 1)}
-BX, BY, PADX, PADY = 72, 72, 44, 36
-LOGO_W, LOGO_H = 496, 96
-# The eve wordmark (agent/sandbox/workspace/renderer/brand/eve.svg, 169 x 53) as libass drawing commands.
-EVE = [[(169, 8.47), (117.61, 8.47), (81.73, 53), (70.36, 53), (113, 0), (169, 0)],
-       [(169, 44.51), (169, 52.98), (123.13, 52.98), (123.13, 44.5)],
-       [(45.87, 52.98), (0, 52.98), (0, 44.5), (45.87, 44.5)],
-       [(38.66, 30.55), (0, 30.55), (0, 22.08), (38.66, 22.08)],
-       [(169, 30.55), (130.34, 30.55), (130.34, 22.08), (169, 22.08)],
-       [(75.52, 8.47), (0, 8.47), (0, 0), (75.52, 0)]]
-
-
-def drawing(polys, k, dx=0, dy=0):
-    return " ".join("m " + " l ".join(f"{x * k + dx:.1f} {y * k + dy:.1f}" for x, y in p) for p in polys)
-
-
-def rounded(w, h, r=22):
+def rounded(w, h, r=24):
     return (f"m {r} 0 l {w - r} 0 b {w} 0 {w} 0 {w} {r} l {w} {h - r} b {w} {h} {w} {h} {w - r} {h} "
             f"l {r} {h} b 0 {h} 0 {h} 0 {h - r} l 0 {r} b 0 0 0 0 {r} 0")
 
 
-logo_shows = []  # (out start, out end, x, y) for the SHIPMAS lockup PNG
-FADE = r"{\fad(140,160)}"
 with open(ass, "a") as f:
-    for t, a, b, lines in PANELS:
+    for t, a, b, icons in PANELS:
         oa, ob = to_out(t, a), to_out(t, b)
-        width, height, laid = 0, 0, []
-        for at, st, text in lines:
-            font, size, col, measure, lh, kf = FONTS[st]
-            w = LOGO_W if st == "logo" else measure(text, size) + (169 * 0.62 * size / 64 + 26 if st == "eve" else 0)
-            laid.append((at, st, text, height, w))
-            width, height = max(width, w), height + lh
-        bw, bh = int(width + 2 * PADX), int(height + 2 * PADY - 14)
-        f.write(f"Dialogue: 1,{ts(oa)},{ts(ob)},Sub,,0,0,0,,{{\\an7\\pos({BX},{BY})\\bord0\\shad0\\1c&H000000&\\1a&H30&\\p1}}"
-                f"{FADE}{rounded(bw, bh)}\n")
-        for at, st, text, y0, w in laid:
-            s0 = to_out(t, at)
-            font, size, col, measure, lh, kf = FONTS[st]
-            x, y = BX + PADX, BY + PADY + y0
-            if st == "logo":
-                logo_shows.append((s0, ob, x, y + 6))
-                continue
-            style = f"\\an7\\pos({x},{y})\\fn{font}\\fs{round(size * kf)}\\1c{col}\\bord0\\shad0\\fsp{-1 if st in 'tseveount' else 0}"
-            if st == "count":
-                n = int("".join(c for c in text if c.isdigit()))
-                steps = 12
-                for k in range(steps):
-                    v = round(n * (k + 1) / steps)
-                    e = s0 + 0.07 * (k + 1) if k < steps - 1 else ob
-                    shown = text.replace(str(n), str(v)) if k == steps - 1 else text.replace(str(n), str(v)).replace("+", "")
-                    f.write(f"Dialogue: 2,{ts(s0 + 0.07 * k)},{ts(e)},Sub,,0,0,0,,{{{style}}}{shown}\n")
-                continue
-            f.write(f"Dialogue: 2,{ts(s0)},{ts(ob)},Sub,,0,0,0,,{{{style}\\fad(140,160)}}{text}\n")
-            if st == "eve":
-                k = 0.62 * size / 64
-                ex, ey = x + measure(text, size) + 26, y + size * 0.42
-                f.write(f"Dialogue: 2,{ts(to_out(t, 1.3))},{ts(ob)},Sub,,0,0,0,,{{\\an7\\pos(0,0)\\bord0\\shad0\\1c&H00EDEDED&\\fad(100,160)\\p1}}"
-                        f"{drawing(EVE, k, ex, ey)}\n")
+        widths = [Image.open(os.path.join(HERE, "icons", f"{n}.png")).size[0] for _, n in icons]
+        bw = sum(widths) + GAP * (len(icons) - 1) + 2 * PAD
+        bh = ICON_H + 2 * PAD
+        f.write(f"Dialogue: 1,{ts(oa)},{ts(ob)},Sub,,0,0,0,,{{\\an7\\pos({BX},{BY})\\bord0\\shad0\\1c&H000000&\\1a&H38&"
+                f"\\fad(140,160)\\p1}}{rounded(bw, bh)}\n")
+        x = BX + PAD
+        for (at, n), w in zip(icons, widths):
+            icon_shows.append((n, to_out(t, at), ob, x, BY + PAD))
+            x += w + GAP
 
 # One ffmpeg graph: the takes, then the end card; graphics overlaid as cutaways; subtitles on top.
 args = ["ffmpeg", "-loglevel", "error", "-y"]
@@ -271,14 +218,20 @@ labels.append("[vend][aend]")
 fc.append(f"{''.join(labels)}concat=n={len(labels)}:v=1:a=1[vcat][acat]")
 fc.append(f"[vcat]ass={ass}:fontsdir={FONT_DIR}[vsub]")
 last = "vsub"
-args += ["-loop", "1", "-i", os.path.join(HERE, "shipmas-lockup.png")]
-li = inputs
-inputs += 1
-for k, (s0, s1, x, y) in enumerate(logo_shows):
-    fc.append(f"[{li}:v]trim=0:{s1 - s0 + 0.2:.2f},setpts=PTS-STARTPTS+{s0:.3f}/TB,format=rgba,"
-              f"fade=t=in:st={s0:.3f}:d=0.14:alpha=1,fade=t=out:st={s1 - 0.16:.3f}:d=0.16:alpha=1[l{k}]")
-    fc.append(f"[{last}][l{k}]overlay={x}:{y}:enable='between(t,{s0:.3f},{s1:.3f})':eof_action=pass[lo{k}]")
-    last = f"lo{k}"
+icon_in = {}
+for n in sorted({n for n, *_ in icon_shows}):
+    args += ["-loop", "1", "-i", os.path.join(HERE, "icons", f"{n}.png")]
+    icon_in[n] = inputs
+    inputs += 1
+uses = {n: [k for k, s in enumerate(icon_shows) if s[0] == n] for n in icon_in}
+for n, ks in uses.items():
+    fc.append(f"[{icon_in[n]}:v]format=rgba,split={len(ks)}" + "".join(f"[ic{k}]" for k in ks))
+for k, (n, s0, s1, x, y) in enumerate(icon_shows):
+    # The icon fades in on its word and out with the box.
+    fc.append(f"[ic{k}]trim=0:{s1 - s0 + 0.3:.2f},setpts=PTS-STARTPTS+{s0:.3f}/TB,"
+              f"fade=t=in:st={s0:.3f}:d=0.12:alpha=1,fade=t=out:st={s1 - 0.16:.3f}:d=0.16:alpha=1[ip{k}]")
+    fc.append(f"[{last}][ip{k}]overlay={x}:{y}:enable='between(t,{s0:.3f},{s1:.3f})':eof_action=pass[io{k}]")
+    last = f"io{k}"
 fc.append(f"[{last}]null[vout]")
 fc.append("[acat]highpass=f=80,afftdn=nf=-30,loudnorm=I=-16:TP=-1.5:LRA=9,aresample=48000[aout]")
 args += ["-filter_complex", ";".join(fc), "-map", "[vout]", "-map", "[aout]",
