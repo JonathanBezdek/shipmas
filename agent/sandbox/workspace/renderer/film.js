@@ -4,7 +4,7 @@
 //
 // A script is JSON: { skin, brand, scenes: [{ at, dur, kind, ...props, caption }] }. Scene kinds:
 // headline, split, window, pr, terminal, board, feed, command, loop, pipeline, register, matrix,
-// decision, end. Each kind builds its DOM
+// decision, files, diff, flow, end. Every scene gets a slow push-in (`push`, default 1.04). Each kind builds its DOM
 // once and returns update(local) for the scene's own clock. The stage is 1920 x 1080 CSS pixels; scale it
 // with a transform. See ../references/design-system.md for the grammar and ../SKILL.md for the workflow.
 (() => {
@@ -30,8 +30,8 @@
 .film .hl .s{margin-top:44px;font-size:66px;line-height:84px;font-weight:400;letter-spacing:-.03em;color:var(--ink2);white-space:pre;font-variant-numeric:tabular-nums}
 .film .hl.big .t{font-size:120px;line-height:124px;letter-spacing:-.045em}
 .film .w{display:inline-block;white-space:pre}
-.film .split-t{position:absolute;left:154px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;font-size:92px;line-height:.98;font-weight:500;letter-spacing:-.045em;width:720px}
-.film .split-t>div{display:block;white-space:nowrap}
+.film .split-t{position:absolute;left:154px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;font-size:84px;line-height:1.02;font-weight:500;letter-spacing:-.045em;width:700px}
+.film .split-t>div{display:block;white-space:normal}
 .film .split-b{position:absolute;overflow:visible}
 .film .win{position:absolute;left:55px;top:30px;width:1810px;height:900px;border-radius:28px;background:var(--win);border:2px solid var(--winLine);color:var(--winInk);font-family:var(--chatFont);display:flex;flex-direction:column;overflow:hidden}
 .film .wh{display:flex;align-items:center;gap:22px;padding:0 50px;height:118px;border-bottom:2px solid var(--winLine);flex:none}
@@ -135,6 +135,27 @@
 .film .dcb span{font-size:30px;font-weight:500;border-radius:12px;padding:16px 36px}
 .film .dcb .b1{background:var(--accent);color:var(--bg)}
 .film .dcb .b2{border:2px solid var(--winLine);color:var(--winHead)}
+.film .fl{position:absolute;left:160px;width:1600px}
+.film .flh{display:flex;justify-content:space-between;font:400 36px "Geist Mono",monospace;color:var(--ink2);padding:0 28px 22px;border-bottom:2px solid var(--line);font-variant-numeric:tabular-nums}
+.film .flr{display:grid;grid-template-columns:1fr 150px 150px 380px;align-items:center;gap:24px;height:112px;padding:0 28px;border-bottom:2px solid var(--line);font:400 46px "Geist Mono",monospace;color:var(--ink2);font-variant-numeric:tabular-nums}
+.film .flr.hi{color:var(--ink);background:var(--rowHi)}
+.film .flr .fp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.film .flr .f-a{color:var(--open);text-align:right}
+.film .flr .f-d{color:var(--bad);text-align:right}
+.film .flr .fb{display:flex;height:28px;gap:4px}
+.film .flr .fb i{display:block;height:100%;border-radius:3px}
+.film .df{position:absolute;left:160px;width:1600px;border:2px solid var(--line);border-radius:18px;overflow:hidden;font:400 42px/68px "Geist Mono",monospace}
+.film .dfh{padding:20px 32px;border-bottom:2px solid var(--line);font-size:32px;color:var(--ink2);display:flex;justify-content:space-between}
+.film .dfl{display:grid;grid-template-columns:56px 1fr;padding:0 32px 0 20px;white-space:pre;color:var(--ink2)}
+.film .dfl .g{text-align:center;color:var(--ink3)}
+.film .dfl.add{background:color-mix(in srgb,var(--open) 16%,transparent);color:var(--ink)}
+.film .dfl.add .g{color:var(--open)}
+.film .dfl.del{background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.film .dfl.del .g{color:var(--bad)}
+.film .fn{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:18px;border:2px solid var(--nodeLine);background:var(--node);text-align:center}
+.film .fn b{font-size:46px;font-weight:500;letter-spacing:-.02em;white-space:nowrap;color:var(--ink)}
+.film .fn span{font:400 24px "Geist Mono",monospace;color:var(--ink2);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.film .fn.on{border-color:var(--ink);background:var(--nodeHi)}
 .film .pl{position:absolute;font:400 22px "Geist Mono",monospace;color:var(--ink2)}
 .film .chipw{font:600 18px "Geist Mono",monospace;background:var(--ink);color:var(--bg);border-radius:8px;padding:4px 12px}
 `;
@@ -254,7 +275,7 @@
   KINDS.split = (s, el, ctx) => {
     const t = div('split-t');
     el.append(t);
-    const [x, y, w, h] = s.box || [900, 140, 1700, 800];
+    const [x, y, w, h] = s.box || [880, 300, 1700, 800];
     const b = div('split-b');
     b.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
     const inner = div('abs');
@@ -756,6 +777,140 @@
     };
   };
 
+  // The changed files, as the PR lists them: rows come in one by one, + and − count up and a bar grows to
+  // each file's share of the change. `focus` lifts one row (the file the clip is about).
+  const shortPath = (f, max = 40) => {
+    if (f.length <= max) return f;
+    const parts = f.split('/');
+    let out = parts.pop();
+    while (parts.length && out.length + parts.at(-1).length + 3 <= max) out = `${parts.pop()}/${out}`;
+    return `…/${out}`.slice(-max);
+  };
+  KINDS.files = (s, el) => {
+    const rows = (s.files || []).slice(0, 6);
+    const max = Math.max(1, ...rows.map((f) => (f.additions || 0) + (f.deletions || 0)));
+    const box = div('fl');
+    const head = div('flh', '<span class="l"></span><span class="r"></span>');
+    box.append(head);
+    const every = s.rowEvery ?? 0.3;
+    const R = rows.map((f, i) => {
+      const r = div(`flr${s.focus === i ? ' hi' : ''}`, `<span class="fp">${esc(shortPath(f.file, 28))}</span><span class="f-a"></span><span class="f-d"></span><span class="fb"><i style="background:var(--open)"></i><i style="background:var(--bad)"></i></span>`);
+      box.append(r);
+      const [ba, bd] = r.querySelectorAll('.fb i');
+      return { f, r, t0: 0.25 + i * every, a: r.querySelector(".f-a"), d: r.querySelector(".f-d"), ba, bd };
+    });
+    el.append(box);
+    const total = s.total || rows.length;
+    const adds = s.additions ?? rows.reduce((n, f) => n + (f.additions || 0), 0);
+    const dels = s.deletions ?? rows.reduce((n, f) => n + (f.deletions || 0), 0);
+    const hl = head.querySelector('.l'), hr = head.querySelector('.r');
+    return (local) => {
+      const g0 = eo(pr(local, 0.2, 0.25 + rows.length * every));
+      hl.textContent = `${total} file${total === 1 ? '' : 's'} changed`;
+      hr.innerHTML = `<span style="color:var(--open)">+${Math.round(adds * g0)}</span>  <span style="color:var(--bad)">−${Math.round(dels * g0)}</span>`;
+      for (const o of R) {
+        const v = eo(pr(local, o.t0, 0.3)), g = eo(pr(local, o.t0 + 0.1, 0.8));
+        o.r.style.opacity = v;
+        o.r.style.transform = `translateY(${((1 - v) * 18).toFixed(1)}px)`;
+        o.a.textContent = `+${Math.round((o.f.additions || 0) * g)}`;
+        o.d.textContent = o.f.deletions ? `−${Math.round(o.f.deletions * g)}` : '';
+        o.ba.style.width = `${(((o.f.additions || 0) / max) * 372 * g).toFixed(1)}px`;
+        o.bd.style.width = `${(((o.f.deletions || 0) / max) * 372 * g).toFixed(1)}px`;
+      }
+      box.style.top = `${(s.top ?? 480) - box.offsetHeight / 2}px`;
+    };
+  };
+
+  // A few lines of the diff, as the PR shows them: a file header, then the lines one after another, added
+  // lines tinted. Lines start with "+", "-" or a space, as in a patch.
+  KINDS.diff = (s, el) => {
+    const lines = (s.lines || []).slice(0, 10);
+    const box = div('df', `<div class="dfh"><span>${esc(shortPath(s.file || '', 56))}</span><span>${s.label ? esc(s.label) : ''}</span></div>`);
+    const every = s.lineEvery ?? 0.16;
+    const L = lines.map((t, i) => {
+      const sign = t[0] === '+' || t[0] === '-' ? t[0] : ' ';
+      const d = div(`dfl${sign === '+' ? ' add' : sign === '-' ? ' del' : ''}`, `<span class="g">${sign === '-' ? '−' : sign}</span><span>${esc(sign === ' ' && t[0] !== ' ' ? t : t.slice(1))}</span>`);
+      box.append(d);
+      return { d, t0: 0.3 + i * every };
+    });
+    el.append(box);
+    return (local) => {
+      for (const o of L) {
+        const v = eo(pr(local, o.t0, 0.25));
+        o.d.style.opacity = v;
+        o.d.style.transform = `translateX(${((1 - v) * -24).toFixed(1)}px)`;
+      }
+      box.style.top = `${(s.top ?? 480) - box.offsetHeight / 2}px`;
+    };
+  };
+
+  // A small diagram: boxes in a row joined by wires that draw in, then a dot runs along them and lights
+  // each box it reaches, over and over. For "this goes to that goes to that".
+  KINDS.flow = (s, el) => {
+    const nodes = (s.nodes || []).slice(0, 5);
+    const n = nodes.length;
+    const W = n > 4 ? 290 : 340, H = 190, Y = (s.top ?? 480) - H / 2;
+    const gap = n > 1 ? Math.min(220, (1780 - n * W) / (n - 1)) : 0;
+    const X0 = 960 - (n * W + (n - 1) * gap) / 2;
+    const step = s.step ?? 0.45, hop = s.hop ?? 0.6;
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'wires');
+    svg.setAttribute('viewBox', '0 0 1920 1080');
+    el.append(svg);
+    const N = nodes.map((nd, i) => {
+      const d = div('fn', `<b>${esc(nd.label)}</b>${nd.sub ? `<span>${esc(nd.sub)}</span>` : ''}`);
+      d.style.cssText = `left:${X0 + i * (W + gap)}px;top:${Y}px;width:${W}px;height:${H}px`;
+      el.append(d);
+      return { d, t0: 0.2 + i * step };
+    });
+    const wires = N.slice(1).map((_, i) => {
+      const x1 = X0 + i * (W + gap) + W + 14, x2 = X0 + (i + 1) * (W + gap) - 14, y = Y + H / 2;
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', `M${x1} ${y}H${x2}`);
+      p.setAttribute('stroke', 'var(--ink3)');
+      p.setAttribute('stroke-width', '3');
+      p.setAttribute('fill', 'none');
+      const ch = document.createElementNS(NS, 'path');
+      ch.setAttribute('d', `M${x2 - 12} ${y - 10}L${x2} ${y}L${x2 - 12} ${y + 10}`);
+      ch.setAttribute('stroke', 'var(--ink3)');
+      ch.setAttribute('stroke-width', '3');
+      ch.setAttribute('fill', 'none');
+      svg.append(p, ch);
+      return { p, ch, x1, x2, y, len: x2 - x1, t0: N[i].t0 + 0.2 };
+    });
+    const dot = document.createElementNS(NS, 'circle');
+    dot.setAttribute('r', '9');
+    dot.setAttribute('fill', 'var(--ink)');
+    svg.append(dot);
+    const built = 0.2 + n * step + 0.2;
+    return (local) => {
+      N.forEach((o) => {
+        const v = eo(pr(local, o.t0, 0.35));
+        o.d.style.opacity = v;
+        o.d.style.transform = `translateY(${((1 - v) * 20).toFixed(1)}px)`;
+        o.d.classList.remove('on');
+      });
+      wires.forEach((w) => {
+        const v = eio(pr(local, w.t0, step));
+        w.p.style.strokeDasharray = `${w.len}`;
+        w.p.style.strokeDashoffset = `${w.len * (1 - v)}`;
+        w.ch.style.opacity = v >= 0.98 ? 1 : 0;
+      });
+      dot.style.opacity = 0;
+      if (local >= built && n > 1) {
+        const cycle = (n - 1) * hop + 0.5, u = (local - built) % cycle, k = Math.floor(u / hop);
+        if (k < n - 1) {
+          const w = wires[k], f = eio(cl((u - k * hop) / hop));
+          dot.setAttribute('cx', w.x1 + w.len * f);
+          dot.setAttribute('cy', w.y);
+          dot.style.opacity = 1;
+          N[k].d.classList.toggle('on', f < 0.5);
+          N[k + 1].d.classList.toggle('on', f >= 0.5);
+        } else N[n - 1].d.classList.add('on');
+      }
+    };
+  };
+
   function mount(stage, script, skinName) {
     if (!document.getElementById('film-css')) {
       const st = document.createElement('style');
@@ -783,7 +938,17 @@
     const scenes = specs.map((s) => {
       const el = div('sc');
       stage.append(el);
-      const upd = KINDS[s.kind](s, el, ctx);
+      // A slow push-in keeps every scene moving: the picture scales from 1 to `push` over the scene, around
+      // `pushAt` (default the centre). End cards and the advent intro hold still unless they ask for it.
+      const layer = div('abs');
+      layer.style.cssText = `left:0;top:0;width:1920px;height:1080px;transform-origin:${(s.pushAt || [960, 470]).map((v) => `${v}px`).join(' ')}`;
+      el.append(layer);
+      const push = s.push ?? (s.kind === 'end' || s.kind === 'advent' ? 1 : 1.04);
+      const kindUpd = KINDS[s.kind](s, layer, ctx);
+      const upd = (local) => {
+        kindUpd(local);
+        if (push !== 1) layer.style.transform = `scale(${(1 + (push - 1) * eio(cl(local / s.dur))).toFixed(4)})`;
+      };
       let cap = null;
       if (s.caption) {
         cap = div('cap');

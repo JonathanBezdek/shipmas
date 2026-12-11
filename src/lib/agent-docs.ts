@@ -29,6 +29,18 @@ export function prefersMarkdown(accept: string | null | undefined): boolean {
   return markdown > 0 && markdown >= html;
 }
 
+/** The "For your agent" prompt on the homepage: has a coding agent set shipmas up. */
+export const SETUP_PROMPT = `Set up shipmas for my team: an eve agent on Vercel that turns merged pull requests into short launch clips in Slack, asks before posting them to our launch channel, and posts one recap clip of everything merged every morning.
+
+Use the shipmas-setup skill in .claude/skills/shipmas-setup of the shipmas code and work through it in order:
+1. Deploy the project to Vercel and connect a public Blob store.
+2. Connect GitHub with the Vercel Connect connector github/shipmas (triggers to /eve/v1/github), install its app on the repos to watch, and set SHIPMAS_ALLOWED_OWNERS.
+3. Connect Slack with slack/shipmas (triggers to /eve/v1/slack) in the workspace that has our launch channel, and check that the connector's workspace ID and trigger destination are right.
+4. Have me invite @shipmas to the launch channel, then set SHIPMAS_LAUNCH_CHANNEL and SHIPMAS_LAUNCH_CHANNEL_NAME and redeploy.
+5. Make a first clip with "@shipmas clip owner/repo#123" and run the daily recap schedule once.
+
+Check every step before the next one, and tell me exactly what to click when a step needs my browser.`;
+
 export const MARKDOWN_HEADERS = {
   "Content-Type": "text/markdown; charset=utf-8",
   Vary: "Accept",
@@ -36,11 +48,31 @@ export const MARKDOWN_HEADERS = {
 
 export const homeMarkdown = `# shipmas
 
-> ${TAGLINE}
+> Merge a pull request, get a launch clip
 
-Ask in a thread, approve the clip, and it goes to your launch channel. Plus one recap clip of everything merged, every morning.
+Ask in a Slack thread, approve the clip, and it goes to your launch channel. Plus one recap clip of everything merged, every morning.
+
+eve · Vercel Sandbox · Slack · no video model
 
 shipmas is a Slack agent built on [eve](https://eve.dev). When a GitHub pull request merges, it reads the PR, writes an 8 to 15 second clip script from its title, description and diff, renders the clip to MP4 in a Vercel Sandbox, checks stills of its own render and posts the clip in your Slack thread. No video model: every frame is drawn by a film engine in headless Chromium, so a clip only shows words and numbers that are in the pull request.
+
+## Get started
+
+For you, in any Slack channel where @shipmas is invited:
+
+\`\`\`
+@shipmas clip owner/repo#123
+\`\`\`
+
+For your agent: paste this into Claude Code or any coding agent with the shipmas code.
+
+\`\`\`
+${SETUP_PROMPT}
+\`\`\`
+
+## A clip it made
+
+[Example clip (MP4)](${SITE_URL}/example-clip.mp4): launch clips from merged PRs, asked for in Slack, rendered in a sandbox, posted after approval.
 
 ## How it works
 
@@ -53,11 +85,11 @@ shipmas is a Slack agent built on [eve](https://eve.dev). When a GitHub pull req
 4. **A recap every morning.** At 8:00 it posts one clip of everything merged since the last recap to #launches, with a link to every pull request. In December it opens with the day's advent door.
    \`0 8 * * * → post_recap\`
 
+No video model: every frame is drawn by a film engine in headless Chromium. Built by Jonathan Bezdek.
+
 ## Links
 
-- [Example clip (MP4)](${SITE_URL}/example-clip.mp4)
 - [llms.txt: when to use shipmas](${SITE_URL}/llms.txt)
-- [GitHub](https://github.com/JonathanBezdek/shipmas)
 `;
 
 /** Every page's Markdown version, by path. Every `page.tsx` must be listed (a test checks). */
@@ -107,6 +139,14 @@ It answers in the thread, posts the MP4 there, then asks "Post this clip to #lau
 
 An agent that runs inside the same Vercel team can reach the deployed eve agent over its authenticated eve channel (Vercel OIDC) at \`/eve/v1/session\`. Everyone else goes through Slack.
 
+## How to set it up
+
+Have a coding agent with the shipmas code run this prompt (it is also on the homepage, under "For your agent"):
+
+\`\`\`
+${SETUP_PROMPT}
+\`\`\`
+
 ## Pages
 
 - [Homepage as Markdown](${SITE_URL}/index.md): what shipmas does, step by step. ${SITE_URL}/ returns the same Markdown when you send \`Accept: text/markdown\`.
@@ -126,6 +166,7 @@ export const homeJsonLd = {
   image: `${SITE_URL}/shipmas-og-1200x630.png`,
   applicationCategory: "DeveloperApplication",
   operatingSystem: "Web",
+  author: { "@type": "Person", name: "Jonathan Bezdek" },
   keywords: ["launch clip", "pull request", "Slack"],
   featureList: [
     "Launch clip from a merged pull request",

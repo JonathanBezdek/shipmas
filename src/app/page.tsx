@@ -1,4 +1,6 @@
 import { homeJsonLd, serializeJsonLd } from "@/lib/agent-docs";
+import { HeroSlack } from "./hero-slack";
+import { HeroStart } from "./hero-start";
 import {
   Buttons,
   ClipFile,
@@ -158,14 +160,48 @@ const steps: {
   },
 ];
 
+// Who built it. The links show once their URLs are filled in.
+const AUTHOR = {
+  name: "Jonathan Bezdek",
+  x: "", // e.g. https://x.com/<handle>
+  site: "", // e.g. https://<domain>
+};
+
+function BuiltBy() {
+  return (
+    <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span>
+        Built by{" "}
+        {AUTHOR.site ? (
+          <a className="text-foreground hover:text-accent" href={AUTHOR.site}>
+            {AUTHOR.name}
+          </a>
+        ) : (
+          <span className="text-foreground">{AUTHOR.name}</span>
+        )}
+      </span>
+      {AUTHOR.x && (
+        <a className="hover:text-accent" href={AUTHOR.x}>
+          X
+        </a>
+      )}
+      {AUTHOR.site && (
+        <a className="hover:text-accent" href={AUTHOR.site}>
+          Website
+        </a>
+      )}
+    </span>
+  );
+}
+
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-24 px-6 py-24">
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-24 px-6 py-16 sm:py-24">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(homeJsonLd) }}
       />
-      <section className="flex flex-col gap-10">
+      <section className="grid items-center gap-16 lg:grid-cols-[1fr_1.05fr] [&>*]:min-w-0">
         <div className="flex flex-col gap-8">
           <div>
             {/* eslint-disable-next-line @next/next/no-img-element -- static SVG logo */}
@@ -185,14 +221,23 @@ export default function Home() {
               className="hidden h-8 w-auto dark:block"
             />
           </div>
-          <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
-            Merge a pull request, get a launch clip in Slack.
+          <h1 className="text-5xl font-semibold tracking-tighter sm:text-6xl">
+            Merge a pull request, get a launch clip
           </h1>
-          <p className="max-w-2xl text-lg text-muted">
-            Ask in a thread, approve the clip, and it goes to your launch
+          <p className="max-w-xl text-lg leading-relaxed text-muted sm:text-xl">
+            Ask in a Slack thread, approve the clip, and it goes to your launch
             channel. Plus one recap clip of everything merged, every morning.
           </p>
+          <HeroStart />
+          <p className="font-mono text-xs text-muted">
+            eve · Vercel Sandbox · Slack · no video model
+          </p>
         </div>
+        <HeroSlack />
+      </section>
+
+      <section className="flex flex-col gap-8">
+        <h2 className="text-xl font-medium">A clip it made</h2>
         <video
           className="aspect-video w-full rounded-xl border border-border bg-black"
           src="/example-clip.mp4"
@@ -205,7 +250,7 @@ export default function Home() {
         />
       </section>
 
-      <section className="flex flex-col gap-8">
+      <section id="how-it-works" className="flex scroll-mt-8 flex-col gap-8">
         <h2 className="text-xl font-medium">How it works</h2>
         <ol className="flex flex-col gap-12">
           {steps.map((step, i) => (
@@ -230,12 +275,7 @@ export default function Home() {
           No video model: every frame is drawn by a film engine in headless
           Chromium.
         </span>
-        <a
-          className="text-accent hover:underline"
-          href="https://github.com/JonathanBezdek/shipmas"
-        >
-          GitHub
-        </a>
+        <BuiltBy />
       </footer>
     </main>
   );

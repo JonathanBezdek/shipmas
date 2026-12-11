@@ -38,6 +38,19 @@ const base = {
     .describe("Mono caption under the scene, at most six words"),
   fadeIn: z.number().min(0).max(1).optional(),
   fadeOut: z.number().min(0).max(1).optional(),
+  push: z
+    .number()
+    .min(1)
+    .max(1.15)
+    .optional()
+    .describe(
+      "Slow push-in: the picture scales from 1 to this over the scene (default 1.04; 1 holds still; end cards default to 1)",
+    ),
+  pushAt: z
+    .array(z.number())
+    .length(2)
+    .optional()
+    .describe("[x, y] the push-in moves toward, default [960, 470]"),
 };
 
 /** Centred words that build: later title entries keep the earlier words and fade the new ones in. */
@@ -206,6 +219,85 @@ export const feedScene = z.object({
   full: z.boolean().optional(),
 });
 
+/** The changed files from read_pull_request: rows come in, +/− count up, bars grow to each file's share. */
+export const filesScene = z.object({
+  kind: z.literal("files"),
+  ...base,
+  files: z
+    .array(
+      z.object({
+        file: z.string().min(1).describe("Path as read_pull_request gives it"),
+        additions: z.number().int().min(0),
+        deletions: z.number().int().min(0),
+      }),
+    )
+    .min(1)
+    .max(6),
+  total: z
+    .number()
+    .int()
+    .min(1)
+    .optional()
+    .describe("All changed files in the PR, when more than the rows shown"),
+  additions: z.number().int().min(0).optional().describe("PR total"),
+  deletions: z.number().int().min(0).optional().describe("PR total"),
+  focus: z
+    .number()
+    .int()
+    .min(0)
+    .optional()
+    .describe("Row to lift: the file the clip is about"),
+  rowEvery: z.number().min(0.1).max(1).optional(),
+});
+
+/** A few real lines of one file's patch, added lines tinted, coming in one after another. */
+export const diffScene = z.object({
+  kind: z.literal("diff"),
+  ...base,
+  file: z.string().min(1),
+  label: z
+    .string()
+    .max(24)
+    .optional()
+    .describe('Right side of the header, e.g. "+42 −3"'),
+  lines: z
+    .array(
+      z
+        .string()
+        .max(60)
+        .refine(
+          (l) => l === "" || "+- ".includes(l[0]),
+          'starts with "+", "-" or a space, as in the patch',
+        ),
+    )
+    .min(2)
+    .max(10)
+    .describe("Lines copied from the patch, at most 60 characters each"),
+  lineEvery: z.number().min(0.05).max(0.6).optional(),
+});
+
+/** Boxes in a row joined by wires; a dot runs along them and lights each box. */
+export const flowScene = z.object({
+  kind: z.literal("flow"),
+  ...base,
+  nodes: z
+    .array(
+      z.object({
+        label: z.string().min(1).max(14),
+        sub: z
+          .string()
+          .min(1)
+          .max(18)
+          .optional()
+          .describe("Mono line under the label"),
+      }),
+    )
+    .min(2)
+    .max(5),
+  step: z.number().min(0.2).max(1.5).optional(),
+  hop: z.number().min(0.3).max(1.5).optional(),
+});
+
 const splitChild = z.discriminatedUnion("kind", [
   prScene
     .omit({ at: true, dur: true, caption: true })
@@ -217,6 +309,15 @@ const splitChild = z.discriminatedUnion("kind", [
     .omit({ at: true, dur: true, caption: true })
     .extend({ at: seconds.optional() }),
   pipelineScene
+    .omit({ at: true, dur: true, caption: true })
+    .extend({ at: seconds.optional() }),
+  filesScene
+    .omit({ at: true, dur: true, caption: true })
+    .extend({ at: seconds.optional() }),
+  diffScene
+    .omit({ at: true, dur: true, caption: true })
+    .extend({ at: seconds.optional() }),
+  flowScene
     .omit({ at: true, dur: true, caption: true })
     .extend({ at: seconds.optional() }),
 ]);
@@ -244,6 +345,9 @@ export const scene = z.discriminatedUnion("kind", [
   splitScene,
   pipelineScene,
   feedScene,
+  filesScene,
+  diffScene,
+  flowScene,
 ]);
 
 export type Scene = z.infer<typeof scene>;
